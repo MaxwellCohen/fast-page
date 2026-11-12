@@ -4,3 +4,4 @@ wrangler.jsonc
 netlify.toml
 README.md
 inline-css/bench
+dpu/template-for-lookup/bench

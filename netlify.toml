@@ -1,7 +1,7 @@
 [build]
 publish = "."
-# README.md and inline-css/bench are repo-only. Remove them before the publish directory is uploaded.
-command = "rm -rf README.md inline-css/bench"
+# README.md and the bench folders are repo-only. Remove them before the publish directory is uploaded.
+command = "rm -rf README.md inline-css/bench dpu/template-for-lookup/bench"
 
 [[headers]]
 for = "/*"

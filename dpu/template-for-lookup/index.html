@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>&lt;template for&gt;: each lookup walks the document</title>
+    <style>
+      body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:68rem;margin:0 auto;padding:2rem 1.25rem;line-height:1.55;color:#1e293b;background:#f8fafc}
+      h1{font-size:2rem;margin:0 0 .5rem}h2{margin-top:2.5rem;border-bottom:1px solid #e2e8f0;padding-bottom:.25rem}
+      a{color:#4f46e5}code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;background:#eef2ff;padding:.05em .3em;border-radius:3px}
+      pre{background:#fff;border:1px solid #e2e8f0;border-radius:.5rem;padding:.75rem 1rem;overflow-x:auto;font-size:.85rem}pre code{background:none;padding:0}
+      table{border-collapse:collapse;width:100%;font-size:.85rem;background:#fff;margin-top:1rem}
+      caption{text-align:left;font-weight:600;padding:.5rem 0}
+      th,td{border:1px solid #e2e8f0;padding:.35rem .5rem;text-align:left;vertical-align:top}th{background:#f1f5f9}
+      .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+      .lose{background:#fee2e2}.small{font-size:.85rem;color:#64748b}
+      .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;margin-top:1rem}
+      .card{background:#fff;border:1px solid #e2e8f0;border-radius:.75rem;padding:1rem 1.25rem}.card h3{margin:.25rem 0 .5rem}
+      .runner{background:#fff;border:1px solid #e2e8f0;border-radius:.75rem;padding:1rem 1.25rem;margin-top:1rem}
+      .runner label{margin-right:1rem;white-space:nowrap}.runner input{width:6rem}button{font:inherit;padding:.3rem .8rem;border-radius:.4rem;border:1px solid #4f46e5;background:#4f46e5;color:#fff;cursor:pointer}
+      button[disabled]{opacity:.5;cursor:default}.wrap{overflow-x:auto}
+    </style>
+  </head>
+  <body>
+    <p><a href="/">&larr; fast-page</a></p>
+    <h1><code>&lt;template for&gt;</code>: each lookup walks the document</h1>
+    <p>When Chrome's HTML parser reaches a <code>&lt;template for="name"&gt;</code> (<a href="https://developer.chrome.com/docs/web-platform/declarative-partial-updates">declarative partial updates</a>), it looks for the <code>&lt;?start name="name"&gt;</code> or <code>&lt;?marker name="name"&gt;</code> the template patches. The time that lookup takes grows with the number of nodes in the document. A page that streams <i>N</i> templates into a document of about <i>N</i> placeholders therefore spends time proportional to <i>N</i>&sup2; in the parser.</p>
+    <p>That is the shape streaming server rendering produces: the shell holds one placeholder per pending boundary, and one template per boundary arrives at the end of the document.</p>
+
+    <h2>Summary</h2>
+    <ul>
+      <li>8,000 plain <code>&lt;template id&gt;</code> elements at the end of a page parse in <b>8.4 ms</b>. Add <code>for</code> to each, with nothing in the page to match, and the same page takes <b>502 ms</b>.</li>
+      <li>The cost is there whether or not the lookup finds a target: 8,000 templates that each patch a <code>&lt;?start&gt;</code>&hellip;<code>&lt;?end&gt;</code> range take <b>371 ms</b>.</li>
+      <li>With the template count fixed at 1,000, every 10,000 elements added to the page add about <b>60 ms</b>, which is roughly 6 ns per element per template.</li>
+      <li>The lookup is scoped to the template's parent element. The same unmatched templates inside a wrapper <code>&lt;div&gt;</code> are about 4&times; cheaper, because only the wrapper is walked.</li>
+    </ul>
+    <p class="small">Measured in <span id="env">Chrome 157</span>, headless, macOS 26.6, Apple M3, pages loaded from <code>file://</code>. Each number is the median of 7 loads. "Parse time" is <code>performance.now()</code> in a script at the end of <code>&lt;body&gt;</code> minus the same in a script at the top of <code>&lt;head&gt;</code>.</p>
+
+    <h2>Sample pages</h2>
+    <p>Each page has 4,000 <code>&lt;section&gt;</code> placeholders followed by 4,000 templates, and shows its own parse time in the top right corner. They contain no script apart from the two timestamps. To see the cost in DevTools, record a Performance trace of a reload and look at the <i>Parse HTML</i> task.</p>
+    <div class="cards">
+      <div class="card"><h3><a href="baseline.html">baseline</a></h3><p>Templates have an <code>id</code> and no <code>for</code>. Nothing is looked up.</p><pre><code>&lt;section&gt;&lt;i&gt;wait 0&lt;/i&gt;&lt;/section&gt;
+&hellip;
+&lt;template id="t0"&gt;&hellip;&lt;/template&gt;</code></pre></div>
+      <div class="card"><h3><a href="unmatched.html">unmatched</a></h3><p>The same templates with <code>for</code>. No marker in the page has those names, so nothing is patched.</p><pre><code>&lt;section&gt;&lt;i&gt;wait 0&lt;/i&gt;&lt;/section&gt;
+&hellip;
+&lt;template id="t0" for="t0"&gt;&hellip;</code></pre></div>
+      <div class="card"><h3><a href="unmatched-nested.html">unmatched-nested</a></h3><p>The unmatched templates again, inside one wrapper <code>&lt;div&gt;</code> at the end of the page.</p><pre><code>&lt;section&gt;&lt;i&gt;wait 0&lt;/i&gt;&lt;/section&gt;
+&hellip;
+&lt;div&gt;&lt;template id="t0" for="t0"&gt;&hellip;</code></pre></div>
+      <div class="card"><h3><a href="matched.html">matched</a></h3><p>Every section holds a range and every template patches one. This is the feature used as intended.</p><pre><code>&lt;section&gt;&lt;?start name="t0"&gt;
+  &lt;i&gt;wait 0&lt;/i&gt;&lt;?end&gt;&lt;/section&gt;
+&hellip;
+&lt;template id="t0" for="t0"&gt;&hellip;</code></pre></div>
+    </div>
+
+    <h2>Measured results</h2>
+    <div class="wrap">
+      <table id="byCount"><caption>Parse time by template count (the page has one placeholder per template), ms</caption><thead></thead><tbody></tbody></table>
+    </div>
+    <p>Doubling the count doubles the baseline and multiplies each <code>for</code> variant by about three or more.</p>
+    <div class="wrap">
+      <table id="bySize"><caption>Parse time with 1,000 templates as the page grows, ms</caption><thead></thead><tbody></tbody></table>
+    </div>
+    <p>Here only the document grows: the padding is plain <code>&lt;span&gt;.&lt;/span&gt;</code> elements between the placeholders and the templates. The unmatched page's extra time over the baseline rises in step with the element count.</p>
+    <p class="small">Raw data: <a href="results.json">results.json</a>.</p>
+
+    <h2>What the numbers say</h2>
+    <ul>
+      <li><b>The lookup behaves like a walk, not an index.</b> Time per template is proportional to the number of elements under the template's parent. (This is read off the timings; I have not read the Chromium source.) A lookup by <code>id</code> does not behave this way, because the document keeps a map of ids.</li>
+      <li><b>Finding the target does not stop the cost.</b> Matched templates are only about 25% cheaper than unmatched ones.</li>
+      <li><b>The parent sets the scope.</b> A <code>&lt;template for&gt;</code> can only patch markers inside its own parent element, and the walk covers that parent's subtree. In <i>unmatched-nested</i> the parent holds only the earlier templates, so the walk is shorter, but it still grows with the number of templates before it.</li>
+    </ul>
+
+    <h2>Why it matters</h2>
+    <p>Out-of-order streaming is the case this feature was built for: the server sends a shell with placeholders, then appends one <code>&lt;template for&gt;</code> per placeholder as its content becomes ready. The templates have to sit where they can reach every placeholder, which in practice is directly under <code>&lt;body&gt;</code>, so every lookup walks the whole page.</p>
+    <p>At a few hundred templates this is a few milliseconds. At 2,000 it is about 50 ms of parser time, and at 8,000 about half a second, on a fast desktop CPU. The script-driven swaps these templates replace (a <code>getElementById</code> per fragment) stay linear.</p>
+    <p>It also costs pages that opt out. A framework that wants its own script to do the swap when scripts are on can rename or remove the markers so that <code>for</code> finds nothing, and the parser then pays for the full walk on every template without patching anything. That is the <i>unmatched</i> page.</p>
+
+    <h2>What would fix it</h2>
+    <p>Keep a per-document (or per-tree-scope) map from marker name to marker node, maintained as <code>&lt;?start&gt;</code> and <code>&lt;?marker&gt;</code> processing instructions are inserted, removed or renamed, the way the id map is. A lookup then costs the same in a small document and a large one, and a miss costs nothing.</p>
+
+    <h2>Try it</h2>
+    <p>This builds the same documents in your browser  (<code>?n=4000&amp;run</code> starts it on load) and loads each one in a hidden <code>&lt;iframe&gt;</code> from a <code>blob:</code> URL, three times, and reports the median. A browser without <code>&lt;template for&gt;</code> shows the same time in every column.</p>
+    <div class="runner">
+      <p>
+        <label>Templates <input id="n" type="number" min="100" step="100" value="2000" /></label>
+        <label>Padding elements <input id="pad" type="number" min="0" step="1000" value="0" /></label>
+        <button id="run">Run</button>
+        <span id="status" class="small"></span>
+      </p>
+      <div class="wrap">
+        <table id="live"><thead><tr><th>Variant</th><th class="num">Parse, ms</th><th class="num">&times; baseline</th><th class="num">Patched</th><th>What it is</th></tr></thead><tbody></tbody></table>
+      </div>
+      <p class="small"><code>&lt;template for&gt;</code> support in this browser: <b id="support"></b></p>
+    </div>
+
+    <h2>Reproduce the tables</h2>
+    <pre><code>git clone https://github.com/MaxwellCohen/fast-page &amp;&amp; cd fast-page/dpu/template-for-lookup
+node bench/measure.mjs        # sweep in headless Chrome, writes results.json
+node bench/generate.mjs 4000  # rewrites the four sample pages</code></pre>
+    <p class="small"><code>build.js</code> builds every document, for the sample pages, the benchmark and the runner above. <code>bench/measure.mjs</code> drives Chrome over the DevTools protocol and needs only Node 22 or later; set <code>CHROME</code> to use another binary.</p>
+
+    <script type="module">
+      import { buildPage, VARIANTS } from "./build.js";
+
+      const fmt = v => (v == null ? "–" : v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(1));
+      const order = Object.keys(VARIANTS);
+
+      // Result tables, from the committed measurement.
+      fetch("results.json")
+        .then(r => r.json())
+        .then(data => {
+          document.getElementById("env").textContent = data.chrome.replace("/", " ");
+          const pivot = (rows, key, variants) => {
+            const by = new Map();
+            for (const r of rows) (by.get(r[key]) || by.set(r[key], {}).get(r[key]))[r.variant] = r.parseMs;
+            return [...by].map(([k, v]) => [k, variants.map(name => v[name])]);
+          };
+          const fill = (id, first, variants, rows) => {
+            const t = document.getElementById(id);
+            t.tHead.innerHTML = `<tr><th class="num">${first}</th>${variants.map(v => `<th class="num">${v}</th>`).join("")}<th class="num">unmatched &divide; baseline</th></tr>`;
+            t.tBodies[0].innerHTML = rows
+              .map(([k, vals]) => {
+                const ratio = vals[1] / vals[0];
+                return `<tr><td class="num">${k.toLocaleString()}</td>${vals.map((v, i) => `<td class="num${i && v > 10 * vals[0] ? " lose" : ""}">${fmt(v)}</td>`).join("")}<td class="num">${Math.round(ratio)}&times;</td></tr>`;
+              })
+              .join("");
+          };
+          fill("byCount", "Templates", order, pivot(data.byCount, "n", order));
+          const two = ["baseline", "unmatched"];
+          fill("bySize", "Padding elements", two, pivot(data.byDocumentSize, "pad", two));
+        });
+
+      // Live runner.
+      const supported = "htmlFor" in HTMLTemplateElement.prototype;
+      document.getElementById("support").textContent = supported ? "yes" : "no";
+      const run = document.getElementById("run");
+      const status = document.getElementById("status");
+      const body = document.getElementById("live").tBodies[0];
+
+      function loadOnce(spec) {
+        return new Promise(resolve => {
+          const frame = document.createElement("iframe");
+          frame.style.cssText = "position:absolute;width:800px;height:600px;left:-9999px;visibility:hidden";
+          const url = URL.createObjectURL(new Blob([buildPage(spec)], { type: "text/html" }));
+          const done = e => {
+            if (e.source !== frame.contentWindow || !e.data || !e.data.templateForLookup) return;
+            removeEventListener("message", done);
+            frame.remove();
+            URL.revokeObjectURL(url);
+            resolve(e.data.templateForLookup);
+          };
+          addEventListener("message", done);
+          frame.src = url;
+          document.body.append(frame);
+        });
+      }
+
+      run.onclick = async () => {
+        const n = Math.max(1, +document.getElementById("n").value | 0);
+        const pad = Math.max(0, +document.getElementById("pad").value | 0);
+        run.disabled = true;
+        body.innerHTML = "";
+        let base;
+        for (const variant of order) {
+          status.textContent = `running ${variant}…`;
+          const runs = [];
+          for (let i = 0; i < 3; i++) runs.push(await loadOnce({ variant, n, pad }));
+          runs.sort((a, b) => a.parseMs - b.parseMs);
+          const r = runs[1];
+          if (variant === "baseline") base = r.parseMs;
+          const ratio = base ? r.parseMs / base : NaN;
+          const row = body.insertRow();
+          row.innerHTML = `<td><code>${variant}</code></td><td class="num${ratio > 10 ? " lose" : ""}">${fmt(r.parseMs)}</td><td class="num">${isFinite(ratio) ? ratio.toFixed(1) + "&times;" : "–"}</td><td class="num">${r.patched.toLocaleString()}</td><td></td>`;
+          row.lastChild.textContent = VARIANTS[variant];
+        }
+        status.textContent = `${n.toLocaleString()} templates, ${pad.toLocaleString()} padding elements`;
+        run.disabled = false;
+      };
+
+      // index.html?n=4000&pad=0&run starts a run on load.
+      const q = new URLSearchParams(location.search);
+      for (const k of ["n", "pad"]) if (q.has(k)) document.getElementById(k).value = q.get(k);
+      if (q.has("run")) run.click();
+    </script>
+  </body>
+</html>

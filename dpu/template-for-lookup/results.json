@@ -1,0 +1,621 @@
+{
+  "chrome": "Chrome/157.0.8103.78",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+  "runs": 7,
+  "byCount": [
+    {
+      "variant": "baseline",
+      "n": 250,
+      "pad": 0,
+      "parseMs": 0.5,
+      "runs": [
+        0.5,
+        0.5,
+        0.5,
+        0.4,
+        0.4,
+        0.5,
+        0.5
+      ],
+      "patched": 0,
+      "templatesLeft": 250,
+      "nodes": 761
+    },
+    {
+      "variant": "unmatched",
+      "n": 250,
+      "pad": 0,
+      "parseMs": 1.1,
+      "runs": [
+        1.1,
+        1.1,
+        1.2,
+        1,
+        1.2,
+        1.1,
+        1.2
+      ],
+      "patched": 0,
+      "templatesLeft": 250,
+      "nodes": 761
+    },
+    {
+      "variant": "unmatched-nested",
+      "n": 250,
+      "pad": 0,
+      "parseMs": 0.5,
+      "runs": [
+        0.5,
+        0.5,
+        0.5,
+        0.6,
+        0.6,
+        0.5,
+        0.5
+      ],
+      "patched": 0,
+      "templatesLeft": 250,
+      "nodes": 762
+    },
+    {
+      "variant": "matched",
+      "n": 250,
+      "pad": 0,
+      "parseMs": 1.3,
+      "runs": [
+        1.3,
+        1.3,
+        1.3,
+        1.3,
+        1.3,
+        1.3,
+        1.3
+      ],
+      "patched": 250,
+      "templatesLeft": 0,
+      "nodes": 511
+    },
+    {
+      "variant": "baseline",
+      "n": 500,
+      "pad": 0,
+      "parseMs": 0.7,
+      "runs": [
+        0.7,
+        0.7,
+        0.7,
+        0.7,
+        0.6,
+        0.7,
+        0.6
+      ],
+      "patched": 0,
+      "templatesLeft": 500,
+      "nodes": 1511
+    },
+    {
+      "variant": "unmatched",
+      "n": 500,
+      "pad": 0,
+      "parseMs": 3.4,
+      "runs": [
+        3.1,
+        3.4,
+        3.3,
+        3.7,
+        3.5,
+        3.4,
+        3.7
+      ],
+      "patched": 0,
+      "templatesLeft": 500,
+      "nodes": 1511
+    },
+    {
+      "variant": "unmatched-nested",
+      "n": 500,
+      "pad": 0,
+      "parseMs": 1.1,
+      "runs": [
+        1.1,
+        1,
+        1.1,
+        1.1,
+        1,
+        1,
+        1.1
+      ],
+      "patched": 0,
+      "templatesLeft": 500,
+      "nodes": 1512
+    },
+    {
+      "variant": "matched",
+      "n": 500,
+      "pad": 0,
+      "parseMs": 3.3,
+      "runs": [
+        3.3,
+        3.3,
+        3.1,
+        3.3,
+        3.2,
+        3.5,
+        3.5
+      ],
+      "patched": 500,
+      "templatesLeft": 0,
+      "nodes": 1011
+    },
+    {
+      "variant": "baseline",
+      "n": 1000,
+      "pad": 0,
+      "parseMs": 1.3,
+      "runs": [
+        1.3,
+        1.3,
+        1.3,
+        1.2,
+        1.3,
+        1.2,
+        1.3
+      ],
+      "patched": 0,
+      "templatesLeft": 1000,
+      "nodes": 3011
+    },
+    {
+      "variant": "unmatched",
+      "n": 1000,
+      "pad": 0,
+      "parseMs": 11.2,
+      "runs": [
+        11.4,
+        11.5,
+        11.2,
+        11.3,
+        11.1,
+        11.1,
+        10.3
+      ],
+      "patched": 0,
+      "templatesLeft": 1000,
+      "nodes": 3011
+    },
+    {
+      "variant": "unmatched-nested",
+      "n": 1000,
+      "pad": 0,
+      "parseMs": 2.6,
+      "runs": [
+        2.6,
+        2.8,
+        2.6,
+        2.6,
+        2.6,
+        2.6,
+        2.5
+      ],
+      "patched": 0,
+      "templatesLeft": 1000,
+      "nodes": 3012
+    },
+    {
+      "variant": "matched",
+      "n": 1000,
+      "pad": 0,
+      "parseMs": 9.8,
+      "runs": [
+        9.7,
+        9.8,
+        10.5,
+        10.6,
+        9.8,
+        9.3,
+        9.7
+      ],
+      "patched": 1000,
+      "templatesLeft": 0,
+      "nodes": 2011
+    },
+    {
+      "variant": "baseline",
+      "n": 2000,
+      "pad": 0,
+      "parseMs": 2.3,
+      "runs": [
+        2.3,
+        2.2,
+        2.3,
+        2.3,
+        2.3,
+        2.4,
+        2.3
+      ],
+      "patched": 0,
+      "templatesLeft": 2000,
+      "nodes": 6011
+    },
+    {
+      "variant": "unmatched",
+      "n": 2000,
+      "pad": 0,
+      "parseMs": 49.8,
+      "runs": [
+        49.6,
+        49,
+        49.8,
+        49.2,
+        51.1,
+        51,
+        50.5
+      ],
+      "patched": 0,
+      "templatesLeft": 2000,
+      "nodes": 6011
+    },
+    {
+      "variant": "unmatched-nested",
+      "n": 2000,
+      "pad": 0,
+      "parseMs": 8.2,
+      "runs": [
+        8.2,
+        8.3,
+        8,
+        8.2,
+        8.2,
+        8,
+        8.2
+      ],
+      "patched": 0,
+      "templatesLeft": 2000,
+      "nodes": 6012
+    },
+    {
+      "variant": "matched",
+      "n": 2000,
+      "pad": 0,
+      "parseMs": 41,
+      "runs": [
+        41.9,
+        40.7,
+        41.3,
+        41.8,
+        40.9,
+        40.7,
+        41
+      ],
+      "patched": 2000,
+      "templatesLeft": 0,
+      "nodes": 4011
+    },
+    {
+      "variant": "baseline",
+      "n": 4000,
+      "pad": 0,
+      "parseMs": 4.4,
+      "runs": [
+        4.4,
+        4.3,
+        4.3,
+        4.4,
+        4.4,
+        4.3,
+        4.4
+      ],
+      "patched": 0,
+      "templatesLeft": 4000,
+      "nodes": 12011
+    },
+    {
+      "variant": "unmatched",
+      "n": 4000,
+      "pad": 0,
+      "parseMs": 152.6,
+      "runs": [
+        154.2,
+        154.2,
+        158.3,
+        152.6,
+        151.3,
+        151.3,
+        148.2
+      ],
+      "patched": 0,
+      "templatesLeft": 4000,
+      "nodes": 12011
+    },
+    {
+      "variant": "unmatched-nested",
+      "n": 4000,
+      "pad": 0,
+      "parseMs": 49.6,
+      "runs": [
+        48.4,
+        49.6,
+        49.6,
+        49.8,
+        49.6,
+        49.8,
+        27.7
+      ],
+      "patched": 0,
+      "templatesLeft": 4000,
+      "nodes": 12012
+    },
+    {
+      "variant": "matched",
+      "n": 4000,
+      "pad": 0,
+      "parseMs": 126.4,
+      "runs": [
+        124.9,
+        128.5,
+        133.7,
+        126.4,
+        127.2,
+        122.5,
+        125.1
+      ],
+      "patched": 4000,
+      "templatesLeft": 0,
+      "nodes": 8011
+    },
+    {
+      "variant": "baseline",
+      "n": 8000,
+      "pad": 0,
+      "parseMs": 8.4,
+      "runs": [
+        8.4,
+        8.4,
+        8.6,
+        8.6,
+        8.4,
+        8.8,
+        8.4
+      ],
+      "patched": 0,
+      "templatesLeft": 8000,
+      "nodes": 24011
+    },
+    {
+      "variant": "unmatched",
+      "n": 8000,
+      "pad": 0,
+      "parseMs": 501.6,
+      "runs": [
+        501.6,
+        499.7,
+        512.2,
+        506.1,
+        500.5,
+        500.7,
+        503.3
+      ],
+      "patched": 0,
+      "templatesLeft": 8000,
+      "nodes": 24011
+    },
+    {
+      "variant": "unmatched-nested",
+      "n": 8000,
+      "pad": 0,
+      "parseMs": 132.3,
+      "runs": [
+        131.7,
+        131.3,
+        131.9,
+        133.8,
+        134.2,
+        132.3,
+        134.4
+      ],
+      "patched": 0,
+      "templatesLeft": 8000,
+      "nodes": 24012
+    },
+    {
+      "variant": "matched",
+      "n": 8000,
+      "pad": 0,
+      "parseMs": 371.4,
+      "runs": [
+        353.7,
+        429.2,
+        371.4,
+        378.3,
+        434.6,
+        359.2,
+        356.2
+      ],
+      "patched": 8000,
+      "templatesLeft": 0,
+      "nodes": 16011
+    }
+  ],
+  "byDocumentSize": [
+    {
+      "variant": "baseline",
+      "n": 1000,
+      "pad": 0,
+      "parseMs": 1.2,
+      "runs": [
+        1.2,
+        1.2,
+        1.4,
+        1.2,
+        1.3,
+        1.2,
+        1.3
+      ],
+      "patched": 0,
+      "templatesLeft": 1000,
+      "nodes": 3011
+    },
+    {
+      "variant": "unmatched",
+      "n": 1000,
+      "pad": 0,
+      "parseMs": 11.4,
+      "runs": [
+        11.4,
+        11,
+        10.6,
+        11.7,
+        11.3,
+        19.1,
+        11.6
+      ],
+      "patched": 0,
+      "templatesLeft": 1000,
+      "nodes": 3011
+    },
+    {
+      "variant": "baseline",
+      "n": 1000,
+      "pad": 5000,
+      "parseMs": 2.5,
+      "runs": [
+        2.6,
+        2.5,
+        2.5,
+        2.5,
+        2.6,
+        2.5,
+        2.5
+      ],
+      "patched": 0,
+      "templatesLeft": 1000,
+      "nodes": 8011
+    },
+    {
+      "variant": "unmatched",
+      "n": 1000,
+      "pad": 5000,
+      "parseMs": 49.7,
+      "runs": [
+        50.4,
+        50,
+        50.3,
+        49.7,
+        48.3,
+        48.6,
+        49.2
+      ],
+      "patched": 0,
+      "templatesLeft": 1000,
+      "nodes": 8011
+    },
+    {
+      "variant": "baseline",
+      "n": 1000,
+      "pad": 10000,
+      "parseMs": 3.8,
+      "runs": [
+        3.8,
+        3.8,
+        3.8,
+        3.6,
+        3.7,
+        3.7,
+        3.8
+      ],
+      "patched": 0,
+      "templatesLeft": 1000,
+      "nodes": 13011
+    },
+    {
+      "variant": "unmatched",
+      "n": 1000,
+      "pad": 10000,
+      "parseMs": 78.8,
+      "runs": [
+        78.8,
+        75.9,
+        79.1,
+        77.7,
+        74.4,
+        81.5,
+        79.2
+      ],
+      "patched": 0,
+      "templatesLeft": 1000,
+      "nodes": 13011
+    },
+    {
+      "variant": "baseline",
+      "n": 1000,
+      "pad": 20000,
+      "parseMs": 6.1,
+      "runs": [
+        6.1,
+        6.1,
+        6,
+        6.2,
+        6.3,
+        6,
+        6.1
+      ],
+      "patched": 0,
+      "templatesLeft": 1000,
+      "nodes": 23011
+    },
+    {
+      "variant": "unmatched",
+      "n": 1000,
+      "pad": 20000,
+      "parseMs": 133.6,
+      "runs": [
+        133.3,
+        135.5,
+        137,
+        133.6,
+        132,
+        134.6,
+        125.1
+      ],
+      "patched": 0,
+      "templatesLeft": 1000,
+      "nodes": 23011
+    },
+    {
+      "variant": "baseline",
+      "n": 1000,
+      "pad": 40000,
+      "parseMs": 11,
+      "runs": [
+        11,
+        11,
+        10.9,
+        11,
+        11,
+        11,
+        11.1
+      ],
+      "patched": 0,
+      "templatesLeft": 1000,
+      "nodes": 43011
+    },
+    {
+      "variant": "unmatched",
+      "n": 1000,
+      "pad": 40000,
+      "parseMs": 249.9,
+      "runs": [
+        235.1,
+        244.9,
+        280.1,
+        262.1,
+        249.9,
+        252.2,
+        245.1
+      ],
+      "patched": 0,
+      "templatesLeft": 1000,
+      "nodes": 43011
+    }
+  ]
+}

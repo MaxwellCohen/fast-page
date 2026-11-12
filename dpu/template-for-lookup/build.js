@@ -1,0 +1,39 @@
+// Builds one test document as a string. Used by bench/generate.mjs for the
+// static sample pages and by index.html for the live runner.
+//
+//   variant   what the N templates at the end of the page look like
+//   n         number of placeholders in the page and templates after them
+//   pad       extra plain elements in the page, to grow the document
+//             without adding templates
+export const VARIANTS = {
+  baseline: "N plain <template id> at the end. No `for`. Nothing to look up.",
+  unmatched: "N <template for> at the end; no element or marker in the page has those names.",
+  "unmatched-nested": "The same unmatched <template for>, but inside a wrapper <div> at the end.",
+  matched: "N <?start name>…<?end> ranges in the page and N matching <template for> at the end.",
+};
+
+export function buildPage({ variant, n, pad = 0 }) {
+  if (!(variant in VARIANTS)) throw new Error(`unknown variant "${variant}"`);
+  const forAttr = variant === "baseline" ? "" : ` for="t$"`;
+  let h =
+    `<!doctype html><html lang="en"><head><meta charset="utf-8">` +
+    `<title>template for lookup: ${variant}, ${n} templates</title>` +
+    `<script>var t0 = performance.now();</script>` +
+    `<style>body{font:14px system-ui,sans-serif;margin:1rem}section{display:inline-block;margin:0 .5em .25em 0}` +
+    `#result{position:fixed;top:.5rem;right:.5rem;background:#111;color:#fff;padding:.5rem .75rem;border-radius:.5rem;font:600 14px ui-monospace,monospace}</style>` +
+    `</head><body><h1>${variant}: ${n} templates${pad ? `, ${pad} padding elements` : ""}</h1><p>${VARIANTS[variant].replace(/</g, "&lt;")}</p><main>`;
+  for (let i = 0; i < n; i++)
+    h += variant === "matched" ? `<section><?start name="t${i}"><i>wait ${i}</i><?end></section>` : `<section><i>wait ${i}</i></section>`;
+  for (let i = 0; i < pad; i++) h += `<span>.</span>`;
+  h += `</main>`;
+  if (variant === "unmatched-nested") h += `<div>`;
+  for (let i = 0; i < n; i++) h += `<template id="t${i}"${forAttr.replace("$", i)}><b>done ${i}</b></template>`;
+  if (variant === "unmatched-nested") h += `</div>`;
+  h +=
+    `<script>(function(){var ms=Math.round((performance.now()-t0)*10)/10,` +
+    `r={variant:${JSON.stringify(variant)},n:${n},pad:${pad},parseMs:ms,patched:document.querySelectorAll("section b").length,` +
+    `templatesLeft:document.querySelectorAll("template").length,nodes:document.getElementsByTagName("*").length};` +
+    `var o=document.createElement("div");o.id="result";o.textContent="parse: "+ms+" ms";document.body.appendChild(o);` +
+    `window.__result=r;if(parent!==window)parent.postMessage({templateForLookup:r},"*")})()</script></body></html>`;
+  return h;
+}
