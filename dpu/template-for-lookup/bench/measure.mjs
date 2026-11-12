@@ -57,9 +57,9 @@ async function measure(spec) {
 
 const results = { chrome: version.Browser, userAgent: version["User-Agent"], runs: RUNS, byCount: [], byDocumentSize: [] };
 for (const n of [250, 500, 1000, 2000, 4000, 8000])
-  for (const variant of ["baseline", "unmatched", "unmatched-nested", "matched"]) results.byCount.push(await measure({ variant, n }));
+  for (const variant of ["baseline", "unmatched", "unmatched-nested", "matched", "js-swap"]) results.byCount.push(await measure({ variant, n }));
 for (const pad of [0, 5000, 10000, 20000, 40000])
   for (const variant of ["baseline", "unmatched"]) results.byDocumentSize.push(await measure({ variant, n: 1000, pad }));
 writeFileSync(join(here, "..", "results.json"), JSON.stringify(results, null, 2) + "\n");
-ws.close(); chrome.kill(); rmSync(dir, { recursive: true, force: true });
+ws.close(); chrome.kill(); rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
 process.exit(0);
