@@ -3,5 +3,8 @@ _headers
 wrangler.jsonc
 netlify.toml
 README.md
+package.json
+**/*.test.mjs
+tasks/verify-long-task.mjs
 inline-css/bench
 dpu/template-for-lookup/bench

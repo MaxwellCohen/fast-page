@@ -1,7 +1,7 @@
 [build]
 publish = "."
 # README.md and the bench folders are repo-only. Remove them before the publish directory is uploaded.
-command = "rm -rf README.md inline-css/bench dpu/template-for-lookup/bench"
+command = "rm -rf README.md package.json inline-css/bench dpu/template-for-lookup/bench tasks/verify-long-task.mjs && find . -name '*.test.mjs' -delete"
 
 [[headers]]
 for = "/*"
