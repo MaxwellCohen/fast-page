@@ -16,7 +16,7 @@
     <ul>
         <li><a href="/tasks/long-task/">Long task</a> — one uninterrupted loop blocks the main thread for ~2 s.</li>
         <li><a href="/tasks/short-task/">Lots of Short Tasks</a> — same total work, yielding with <code>scheduler.yield()</code> or <code>setTimeout(0)</code> every 10,000 loop iterations so the page stays responsive.</li>
-        <li><a href="/tasks/short-task2/">Lots of Short Tasks (yield variant)</a> — same counter-based yield as short-task; useful when comparing implementations.</li>
+        <li><a href="/tasks/short-task2/">Lots of Short Tasks (setTimeout yield)</a> — same counter-based yielding, but always via <code>setTimeout(0)</code> (never <code>scheduler.yield()</code>).</li>
     </ul>
 </body>
 </html>

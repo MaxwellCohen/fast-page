@@ -2,9 +2,9 @@
 <html lang="en">
 
 <head>
-    <title>Lots of Short Tasks (yield variant)</title>
+    <title>Lots of Short Tasks (setTimeout yield)</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="A page that is fast even though it has a lot of short tasks that run.">
+    <meta name="description" content="A page that yields with setTimeout(0) only, not scheduler.yield().">
 </head>
 <style>
     body {
@@ -30,8 +30,8 @@
 
 <body>
     <p><a href="/tasks/">← main-thread tasks</a> · <a href="/">fast-page</a></p>
-    <h1>Lots of Short Tasks (yield variant)</h1>
-    <p>This page stays responsive while running about 2 seconds of work, broken into short tasks so it does not block the event loop.</p>
+    <h1>Lots of Short Tasks (setTimeout yield)</h1>
+    <p>Same ~2 seconds of work as the other short-task page, but every yield uses <code>setTimeout(0)</code> only — never <code>scheduler.yield()</code> — so you can compare the two strategies in a Performance trace.</p>
     <p><strong>Task status: </strong><span id="task">please wait...</span></p>
 
     <script type="text/javascript">
@@ -42,11 +42,7 @@
             let diff = 0;
             while (diff < 2000 || count < 10_000_000) {
                 if (count > 0 && count % yieldEvery === 0) {
-                    if (scheduler?.yield) {
-                        await scheduler.yield();
-                    } else {
-                        await new Promise((resolve) => setTimeout(resolve, 0));
-                    }
+                    await new Promise((resolve) => setTimeout(resolve, 0));
                 }
                 count += 1;
                 diff = Date.now() - time;
