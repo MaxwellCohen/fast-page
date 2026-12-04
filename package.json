@@ -1,0 +1,8 @@
+{
+  "name": "fast-page",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test dpu/template-for-lookup/build.test.mjs"
+  }
+}

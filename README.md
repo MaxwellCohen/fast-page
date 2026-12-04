@@ -16,3 +16,5 @@ Pushes to `main` publish the site on:
 - Cloudflare Workers: https://fast-page.to-email-max.workers.dev
 
 This file stays in the repo and is left out of those deploys.
+
+Run `npm test` to check `dpu/template-for-lookup/build.js` (Node’s built-in test runner; no install step).
