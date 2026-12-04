@@ -17,4 +17,4 @@ Pushes to `main` publish the site on:
 
 This file stays in the repo and is left out of those deploys.
 
-Run `npm test` to check `dpu/template-for-lookup/build.js` (Node’s built-in test runner; no install step).
+Run `npm test` for unit tests (Node’s built-in runner; no install step). Run `npm run test:browser` to verify the long-task demo reports ~2 s of blocking work in headless Chrome.
