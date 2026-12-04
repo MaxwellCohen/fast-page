@@ -15,8 +15,8 @@
     <p>Each page runs about two seconds of JavaScript work while updating a status line. Use Performance → Main to see long tasks vs many short ones.</p>
     <ul>
         <li><a href="/tasks/long-task/">Long task</a> — one uninterrupted loop blocks the main thread for ~2 s.</li>
-        <li><a href="/tasks/short-task/">Short task (async yield)</a> — same total work, yielding with <code>scheduler.yield()</code> or <code>setTimeout(0)</code> every ~40 ms so the page stays responsive.</li>
-        <li><a href="/tasks/short-task2/">Short task (yield variant)</a> — same as short-task; useful when comparing implementations.</li>
+        <li><a href="/tasks/short-task/">Short task (async yield)</a> — same total work, yielding with <code>scheduler.yield()</code> or <code>setTimeout(0)</code> every 10,000 loop iterations so the page stays responsive.</li>
+        <li><a href="/tasks/short-task2/">Short task (yield variant)</a> — same counter-based yield as short-task; useful when comparing implementations.</li>
     </ul>
 </body>
 </html>
