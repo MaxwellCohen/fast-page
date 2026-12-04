@@ -50,18 +50,20 @@
     <div id="metrics" aria-live="polite">Observing long tasks…</div>
 
     <script type="module">
-        import { runBusyLoop, summarizeLongTasks, formatTaskStatus } from "../work.js";
+        import {
+            macrotask,
+            runBusyLoop,
+            formatTaskStatus,
+            startLongTaskObserver,
+            readLongTasks,
+        } from "../work.js";
 
-        const entries = [];
-        let supported = false;
-        try {
-            const po = new PerformanceObserver((list) => {
-                for (const e of list.getEntries()) entries.push(e);
-            });
-            po.observe({ type: "longtask", buffered: true });
-            supported = true;
-        } catch {
-            document.getElementById("metrics").textContent = "Long-task PerformanceObserver is not available in this browser.";
+        await macrotask();
+
+        const observer = startLongTaskObserver();
+        if (!observer.supported) {
+            document.getElementById("metrics").textContent =
+                "Long-task PerformanceObserver is not available in this browser.";
         }
 
         const result = await runBusyLoop({
@@ -70,17 +72,17 @@
             yieldEvery: 10_000,
             yieldFn: () => new Promise((resolve) => setTimeout(resolve, 0)),
         });
-        const longTasks = supported ? summarizeLongTasks(entries) : { supported: false };
-        if (supported) longTasks.supported = true;
+        const longTasks = await readLongTasks(observer);
         document.getElementById("task").textContent = formatTaskStatus({
             elapsedMs: result.elapsedMs,
             yields: result.yields,
             longTasks,
         });
-        if (supported) {
+        if (longTasks.supported) {
             document.getElementById("metrics").textContent =
                 `Yields: ${result.yields.toLocaleString()}. Long tasks observed: ${longTasks.count}; max ${Math.round(longTasks.maxMs)} ms; blocking ${Math.round(longTasks.blockingMs)} ms.`;
         }
+        window.__taskMetrics = { result, longTasks };
     </script>
 </body>
 

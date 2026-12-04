@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { runBusyLoop, summarizeLongTasks, formatTaskStatus } from "./work.js";
+import {
+  runBusyLoop,
+  summarizeLongTasks,
+  formatTaskStatus,
+  startLongTaskObserver,
+  readLongTasks,
+  macrotask,
+} from "./work.js";
 
 test("runBusyLoop without yielding finishes by time or min iterations", async () => {
   let t = 0;
@@ -58,4 +65,49 @@ test("formatTaskStatus handles missing long-task API", () => {
     formatTaskStatus({ elapsedMs: 1000, yields: 0, longTasks: { supported: false } }),
     /not available/
   );
+});
+
+test("startLongTaskObserver flush merges takeRecords after the callback buffer", () => {
+  const queued = [{ duration: 1800 }];
+  class FakePO {
+    constructor(cb) {
+      this.cb = cb;
+    }
+    observe() {}
+    takeRecords() {
+      const out = queued.splice(0);
+      return out;
+    }
+  }
+  const observer = startLongTaskObserver({ PerformanceObserver: FakePO });
+  assert.equal(observer.supported, true);
+  assert.equal(observer.entries.length, 0);
+  const flushed = observer.flush();
+  assert.equal(flushed.length, 1);
+  assert.equal(flushed[0].duration, 1800);
+});
+
+test("readLongTasks summarizes after a macrotask hop", async () => {
+  const queued = [{ duration: 2000 }];
+  class FakePO {
+    observe() {}
+    takeRecords() {
+      return queued.splice(0);
+    }
+  }
+  const observer = startLongTaskObserver({ PerformanceObserver: FakePO });
+  const stats = await readLongTasks(observer);
+  assert.equal(stats.count, 1);
+  assert.equal(stats.maxMs, 2000);
+  assert.ok(stats.blockingMs >= 1950);
+});
+
+test("macrotask resolves on a later turn", async () => {
+  let ordered = "";
+  const p = macrotask().then(() => {
+    ordered += "b";
+  });
+  ordered += "a";
+  await p;
+  assert.equal(ordered, "ab");
 });

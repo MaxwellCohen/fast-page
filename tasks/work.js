@@ -1,5 +1,10 @@
 // Shared busy-loop helpers for the main-thread task demos.
 
+/** Yield to the next macrotask so paint and PerformanceObserver can flush. */
+export function macrotask() {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
 export async function runBusyLoop({
   durationMs = 2000,
   minIterations = 10_000_000,
@@ -51,4 +56,39 @@ export function formatTaskStatus({ elapsedMs, yields, longTasks }) {
     return `Task done after about ${seconds}s${yieldPart}. Long-task timing is not available in this browser.`;
   }
   return `Task done after about ${seconds}s${yieldPart}. Long tasks: ${longTasks.count}, max ${Math.round(longTasks.maxMs)} ms, blocking ${Math.round(longTasks.blockingMs)} ms.`;
+}
+
+/**
+ * Observe long tasks. Call flush() after the busy work (and a macrotask hop)
+ * so entries delivered at the end of a blocking task are included.
+ */
+export function startLongTaskObserver({ PerformanceObserver: PO = globalThis.PerformanceObserver } = {}) {
+  const entries = [];
+  if (typeof PO !== "function") {
+    return { supported: false, entries, flush: () => entries };
+  }
+  let observer;
+  try {
+    observer = new PO((list) => {
+      for (const e of list.getEntries()) entries.push(e);
+    });
+    observer.observe({ type: "longtask", buffered: true });
+  } catch {
+    return { supported: false, entries, flush: () => entries };
+  }
+  return {
+    supported: true,
+    entries,
+    flush() {
+      for (const e of observer.takeRecords()) entries.push(e);
+      return entries;
+    },
+  };
+}
+
+/** After busy work: wait a macrotask, then flush observer records. */
+export async function readLongTasks(observer) {
+  await macrotask();
+  if (!observer?.supported) return { supported: false };
+  return summarizeLongTasks(observer.flush());
 }
