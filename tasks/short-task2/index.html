@@ -29,31 +29,30 @@
 
 
 <body>
+    <p><a href="/tasks/">← main-thread tasks</a> · <a href="/">fast-page</a></p>
     <h1>Short Task</h1>
     <p> This is a page should be super fast it has a task that takes about 2 seconds but is broken up to not block the
         event loop</p>
     <p><strong>Task status: </strong><span id="task">please wait...</span></p>
 
     <script type="text/javascript">
-        ( function wait() {
+        (async function wait() {
             const time = new Date().getTime();
             let count = 0;
-            let diff = new Date().getTime() - time
+            let diff = new Date().getTime() - time;
             while (diff < 2000 || count < 10_000_000) {
                 if (diff % 40 === 0) {
-                    if (scheduler && scheduler?.yield) {
-                     scheduler?.yield?.();
+                    if (scheduler?.yield) {
+                        await scheduler.yield();
                     } else {
-                         new Promise((resolve) => setTimeout(resolve, 0));
+                        await new Promise((resolve) => setTimeout(resolve, 0));
                     }
                 }
                 count += 1;
-                diff = new Date().getTime() - time
-                // do nothing
+                diff = new Date().getTime() - time;
             }
             document.getElementById('task').innerText = `Task done you have waited about ${(diff / 1000).toFixed(0)} seconds`;
-        })()
-
+        })();
     </script>
 </body>
 
