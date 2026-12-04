@@ -41,3 +41,10 @@ test("VARIANTS documents every buildPage variant", () => {
     buildPage({ variant, n: 1 });
   }
 });
+
+test("buildPage rejects invalid n and pad", () => {
+  assert.throws(() => buildPage({ variant: "baseline", n: -1 }), /n must be/);
+  assert.throws(() => buildPage({ variant: "baseline", n: 1.5 }), /n must be/);
+  assert.throws(() => buildPage({ variant: "baseline", n: 1, pad: -2 }), /pad must be/);
+  assert.throws(() => buildPage({ variant: "baseline", n: NaN }), /n must be/);
+});

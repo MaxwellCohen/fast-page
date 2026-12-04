@@ -21,6 +21,10 @@ const SWAP =
 
 export function buildPage({ variant, n, pad = 0 }) {
   if (!(variant in VARIANTS)) throw new Error(`unknown variant "${variant}"`);
+  n = Number(n);
+  pad = Number(pad);
+  if (!Number.isFinite(n) || n < 0 || !Number.isInteger(n)) throw new Error(`n must be a non-negative integer, got ${n}`);
+  if (!Number.isFinite(pad) || pad < 0 || !Number.isInteger(pad)) throw new Error(`pad must be a non-negative integer, got ${pad}`);
   const swap = variant === "js-swap";
   const forAttr = variant === "baseline" || swap ? "" : ` for="t$"`;
   let h =
