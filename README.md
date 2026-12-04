@@ -2,7 +2,7 @@
 
 Static HTML pages for checking how browsers load, stream, and update a document.
 
-- `index.html` is a minimal page.
+- `index.html` links to every demo; `index-minimal.html` is the bare baseline page.
 - `script-loading/` and `script-loading-timeout/` compare classic, module, async, defer, and inline scripts, with and without preloading.
 - `streaming.html` streams HTML and swaps in a template.
 - `dpu/` tries declarative partial updates. `dpu/template-for-lookup/` is a write-up with sample pages for a Chrome parser cost: each `<template for>` lookup walks the document, so N templates over N placeholders is quadratic. `build.js` builds the test documents; `bench/` has the sample-page generator and the Chrome sweep (`generate.mjs`, `measure.mjs`) and is left out of deploys.

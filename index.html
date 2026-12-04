@@ -2,34 +2,78 @@
 <html lang="en">
 
 <head>
-    <title>A Fast Page</title>
+    <meta charset="utf-8" />
+    <title>fast-page — static demos for loading, streaming, and paint</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="An example of a very fast page.">
+    <meta name="description" content="Plain HTML pages for measuring script loading, streamed partial updates, inline CSS, and main-thread tasks in the browser.">
+    <style>
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            max-width: 68rem;
+            margin: 0 auto;
+            padding: 2rem 1.25rem;
+            line-height: 1.55;
+            color: #1e293b;
+            background: #f8fafc;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin: 0 0 .5rem;
+        }
+
+        h2 {
+            margin-top: 2rem;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: .25rem;
+            font-size: 1.25rem;
+        }
+
+        a {
+            color: #4f46e5;
+        }
+
+        ul {
+            padding-left: 1.25rem;
+        }
+
+        li {
+            margin: .35rem 0;
+        }
+
+        .lede {
+            color: #475569;
+            max-width: 60ch;
+        }
+
+        code {
+            font-family: ui-monospace, Menlo, monospace;
+            font-size: .9em;
+            background: #eef2ff;
+            padding: .05em .3em;
+            border-radius: 3px;
+        }
+    </style>
 </head>
-<style>
-    body {
-        font-family: Arial, sans-serif;
-        margin: auto;
-        padding: 16px;
-        background-color: #f0f0f0;
-        color: #333;
-        display: flex;
-        flex-direction: column;
-        max-width: 80ch;
-
-    }
-    h1 {
-        text-align: center;
-    }
-
-    p {
-        text-align: left;
-    }
-</style>
 
 <body>
-    <h1>Welcome to A Fast Page</h1>
-    <p> This is a page designed is be super fast</p>
+    <h1>fast-page</h1>
+    <p class="lede">Static HTML for checking how browsers load, stream, and update a document. Open DevTools, throttle the network or CPU, and compare variants side by side.</p>
+
+    <h2>Demos</h2>
+    <ul>
+        <li><a href="/script-loading/">Script loading</a> — classic, <code>async</code>, <code>defer</code>, modules, inline scripts, and preload pairs.</li>
+        <li><a href="/script-loading-timeout/">Script loading (delayed task)</a> — same matrix, but the blocking script’s work starts after a <code>setTimeout(0)</code> so you can see parser vs task timing.</li>
+        <li><a href="/streaming.html">Streaming + <code>&lt;template for&gt;</code></a> — streamed HTML with declarative partial updates (and a polyfill where needed).</li>
+        <li><a href="/dpu/template-for-lookup/">Template-for lookup cost</a> — write-up and sample pages on quadratic parser cost when each <code>&lt;template for&gt;</code> walks the document.</li>
+        <li><a href="/dpu/two-pages.html">Declarative partial updates (two pages)</a> — placeholder shell vs patched document.</li>
+        <li><a href="/dpu/stop-streaming.html">Stop streaming</a> — streaming boundary demo.</li>
+        <li><a href="/inline-css/">Inline vs linked CSS</a> — FCP and LCP on first vs repeat visit; includes a <a href="/inline-css/sweep/">size sweep</a>.</li>
+        <li><a href="/tasks/">Main-thread tasks</a> — one long task vs many short tasks (with and without <code>scheduler.yield()</code>).</li>
+    </ul>
+
+    <h2>Minimal page</h2>
+    <p><a href="/index-minimal.html">index-minimal.html</a> — bare “fast page” with almost no markup (useful as a baseline in traces).</p>
 </body>
 
 </html>
