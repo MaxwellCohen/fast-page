@@ -5,18 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Main-thread task demos</title>
     <style>
-        body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:48rem;margin:0 auto;padding:2rem 1.25rem;line-height:1.55;color:#1e293b;background:#f8fafc}
-        a{color:#4f46e5}h1{margin-top:0}li{margin:.4rem 0}
+        body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:48rem;margin:0 auto;padding:2rem 1.25rem;line-height:1.55;color:#0f172a;background:#f8fafc}
+        a{color:#3730a3}a:focus-visible{outline:2px solid #3730a3;outline-offset:2px}
+        h1{margin-top:0;font-size:clamp(1.35rem,4vw,1.75rem)}li{margin:.4rem 0}
+        @media (max-width:40rem){body{padding:1.25rem 1rem}}
     </style>
 </head>
 <body>
     <p><a href="/">&larr; fast-page</a></p>
-    <h1>Main-thread tasks</h1>
-    <p>Each page runs about two seconds of JavaScript work while updating a status line. Use Performance → Main to see long tasks vs many short ones.</p>
-    <ul>
-        <li><a href="/tasks/long-task/">Long task</a> — one uninterrupted loop blocks the main thread for ~2 s.</li>
-        <li><a href="/tasks/short-task/">Lots of Short Tasks</a> — same total work, yielding with <code>scheduler.yield()</code> or <code>setTimeout(0)</code> every 10,000 loop iterations so the page stays responsive.</li>
-        <li><a href="/tasks/short-task2/">Lots of Short Tasks (setTimeout yield)</a> — same counter-based yielding, but always via <code>setTimeout(0)</code> (never <code>scheduler.yield()</code>).</li>
-    </ul>
+    <main>
+        <h1>Main-thread tasks</h1>
+        <p>Each page runs about two seconds of JavaScript work, then reports long-task counts on the page (no DevTools required). Use Performance → Main if you want the full trace.</p>
+        <ul>
+            <li><a href="/tasks/long-task/">Long task</a> — one uninterrupted loop blocks the main thread for ~2 s.</li>
+            <li><a href="/tasks/short-task/">Lots of Short Tasks</a> — same total work, yielding with <code>scheduler.yield()</code> or <code>setTimeout(0)</code> every 10,000 loop iterations.</li>
+            <li><a href="/tasks/short-task2/">Lots of Short Tasks (setTimeout yield)</a> — same counter-based yielding, but always via <code>setTimeout(0)</code> (never <code>scheduler.yield()</code>).</li>
+        </ul>
+    </main>
 </body>
 </html>

@@ -4,9 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Script loading experiments</title>
+    <style>
+      body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:48rem;margin:0 auto;padding:1.5rem 1.25rem;line-height:1.5;color:#1e293b}
+      a{color:#3730a3}a:focus-visible{outline:2px solid #3730a3;outline-offset:2px}
+      @media (max-width:40rem){body{padding:1.25rem 1rem}}
+    </style>
   </head>
   <body>
     <p><a href="/">&larr; fast-page</a> · <a href="/script-loading-timeout/">same demos with delayed blocking task</a></p>
+    <main>
     <h1>Script loading</h1>
     <p>Each page loads a ~1 s blocking script in a different way (plus optional image preload). Open DevTools → Performance and reload to compare parse, download, and execution order. Paths under <code>/script-loading/</code>.</p>
     <ul>
@@ -24,5 +30,6 @@
       <li><a href="/script-loading/no-script-with-preloading.html" title="No Script with Image Preload">No Script with Image Preload</a></li>
       <li><a href="/script-loading/inline-end.html" title="inline at end">inline at end of document</a></li>
     </ul>
+    </main>
   </body>
 </html>
