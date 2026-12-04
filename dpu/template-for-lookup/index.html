@@ -17,8 +17,10 @@
       .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;margin-top:1rem}
       .card{background:#fff;border:1px solid #e2e8f0;border-radius:.75rem;padding:1rem 1.25rem}.card h3{margin:.25rem 0 .5rem}
       .runner{background:#fff;border:1px solid #e2e8f0;border-radius:.75rem;padding:1rem 1.25rem;margin-top:1rem}
-      .runner label{margin-right:1rem;white-space:nowrap}.runner input{width:6rem}button{font:inherit;padding:.3rem .8rem;border-radius:.4rem;border:1px solid #4f46e5;background:#4f46e5;color:#fff;cursor:pointer}
-      button[disabled]{opacity:.5;cursor:default}.wrap{overflow-x:auto}
+      .runner label{margin-right:1rem;white-space:nowrap;display:inline-block;margin-bottom:.35rem}.runner input{width:6rem}button{font:inherit;padding:.3rem .8rem;border-radius:.4rem;border:1px solid #4338ca;background:#4338ca;color:#fff;cursor:pointer;margin:.15rem .35rem .15rem 0}
+      button[disabled]{opacity:.5;cursor:default}#cancel{background:#fff;color:#4338ca}#download-csv,#download-json{background:#fff;color:#4338ca}
+      .wrap{overflow-x:auto}.err{color:#92400e}a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #4338ca;outline-offset:2px}
+      @media (max-width:40rem){.runner label{display:block;margin-right:0}}
     </style>
   </head>
   <body>
@@ -88,16 +90,19 @@
     <p>Keep a per-document (or per-tree-scope) map from marker name to marker node, maintained as <code>&lt;?start&gt;</code> and <code>&lt;?marker&gt;</code> processing instructions are inserted, removed or renamed, the way the id map is. A lookup then costs the same in a small document and a large one, and a miss costs nothing.</p>
 
     <h2>Try it</h2>
-    <p>This builds the same documents in your browser  (<code>?n=4000&amp;run</code> starts it on load) and loads each one in a hidden <code>&lt;iframe&gt;</code> from a <code>blob:</code> URL, three times, and reports the median. A browser without <code>&lt;template for&gt;</code> shows the same time for every variant except <i>js-swap</i>.</p>
-    <div class="runner">
+    <p>This builds the same documents in your browser (<code>?n=4000&amp;run</code> starts it on load) and loads each one in a hidden <code>&lt;iframe&gt;</code> from a <code>blob:</code> URL, three times, and reports the median. A browser without <code>&lt;template for&gt;</code> shows the same time for every variant except <i>js-swap</i>. Large <code>n</code> values are capped so a typo cannot freeze the tab; you can cancel a run and download the latest results as CSV or JSON.</p>
+    <div class="runner" id="runner">
       <p>
-        <label>Templates <input id="n" type="number" min="100" step="100" value="2000" /></label>
-        <label>Padding elements <input id="pad" type="number" min="0" step="1000" value="0" /></label>
-        <button id="run">Run</button>
-        <span id="status" class="small"></span>
+        <label for="n">Templates <input id="n" name="n" type="number" min="1" max="20000" step="100" value="2000" /></label>
+        <label for="pad">Padding elements <input id="pad" name="pad" type="number" min="0" max="200000" step="1000" value="0" /></label>
+        <button type="button" id="run">Run</button>
+        <button type="button" id="cancel" disabled>Cancel</button>
+        <button type="button" id="download-csv" disabled>Download CSV</button>
+        <button type="button" id="download-json" disabled>Download JSON</button>
       </p>
+      <p id="status" class="small" role="status" aria-live="polite"></p>
       <div class="wrap">
-        <table id="live"><thead><tr><th>Variant</th><th class="num">Parse, ms</th><th class="num">&times; baseline</th><th class="num">Patched</th><th>What it is</th></tr></thead><tbody></tbody></table>
+        <table id="live"><caption class="small">Live median of three runs in this browser</caption><thead><tr><th>Variant</th><th class="num">Parse, ms</th><th class="num">&times; baseline</th><th class="num">Patched</th><th>What it is</th></tr></thead><tbody></tbody></table>
       </div>
       <p class="small"><code>&lt;template for&gt;</code> support in this browser: <b id="support"></b></p>
     </div>
@@ -110,6 +115,7 @@ node bench/generate.mjs 4000  # rewrites the five sample pages</code></pre>
 
     <script type="module">
       import { buildPage, VARIANTS } from "./build.js";
+      import { LIMITS, clampInt, formatCsv, formatJson, runSuite } from "./live-runner.js";
 
       const fmt = v => (v == null ? "–" : v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(1));
       const order = Object.keys(VARIANTS);
@@ -129,11 +135,11 @@ node bench/generate.mjs 4000  # rewrites the five sample pages</code></pre>
           };
           const fill = (id, first, variants, rows) => {
             const t = document.getElementById(id);
-            t.tHead.innerHTML = `<tr><th class="num">${first}</th>${variants.map(v => `<th class="num">${v}</th>`).join("")}<th class="num">unmatched &divide; baseline</th></tr>`;
+            t.tHead.innerHTML = `<tr><th scope="col" class="num">${first}</th>${variants.map(v => `<th scope="col" class="num">${v}</th>`).join("")}<th scope="col" class="num">unmatched &divide; baseline</th></tr>`;
             t.tBodies[0].innerHTML = rows
               .map(([k, vals]) => {
                 const ratio = vals[1] / vals[0];
-                return `<tr><td class="num">${k.toLocaleString()}</td>${vals.map((v, i) => `<td class="num${i && v > 10 * vals[0] ? " lose" : ""}">${fmt(v)}</td>`).join("")}<td class="num">${Math.round(ratio)}&times;</td></tr>`;
+                return `<tr><th scope="row" class="num">${k.toLocaleString()}</th>${vals.map((v, i) => `<td class="num${i && v > 10 * vals[0] ? " lose" : ""}">${fmt(v)}</td>`).join("")}<td class="num">${Math.round(ratio)}&times;</td></tr>`;
               })
               .join("");
           };
@@ -142,63 +148,82 @@ node bench/generate.mjs 4000  # rewrites the five sample pages</code></pre>
           fill("bySize", "Padding elements", two, pivot(data.byDocumentSize, "pad", two));
         })
         .catch(err => {
-          for (const id of ["byCount", "bySize"]) {
-            const t = document.getElementById(id);
-            t.caption.insertAdjacentHTML(
-              "afterend",
-              `<p class="small" style="color:#b45309">Could not load results.json (${err.message}). Run <code>node bench/measure.mjs</code> locally or open a committed copy from the repo.</p>`
-            );
-          }
+          const note = document.createElement("p");
+          note.className = "small err";
+          note.setAttribute("role", "alert");
+          note.innerHTML = `Could not load <code>results.json</code> (${err.message}). Run <code>node bench/measure.mjs</code> locally or open a committed copy from the repo.`;
+          document.getElementById("byCount").before(note);
         });
 
-      // Live runner.
       const supported = "htmlFor" in HTMLTemplateElement.prototype;
       document.getElementById("support").textContent = supported ? "yes" : "no";
       const run = document.getElementById("run");
+      const cancel = document.getElementById("cancel");
+      const downloadCsv = document.getElementById("download-csv");
+      const downloadJson = document.getElementById("download-json");
       const status = document.getElementById("status");
       const body = document.getElementById("live").tBodies[0];
+      let lastRows = [];
+      let abort;
 
-      function loadOnce(spec) {
-        return new Promise(resolve => {
-          const frame = document.createElement("iframe");
-          frame.style.cssText = "position:absolute;width:800px;height:600px;left:-9999px;visibility:hidden";
-          const url = URL.createObjectURL(new Blob([buildPage(spec)], { type: "text/html" }));
-          const done = e => {
-            if (e.source !== frame.contentWindow || !e.data || !e.data.templateForLookup) return;
-            removeEventListener("message", done);
-            frame.remove();
-            URL.revokeObjectURL(url);
-            resolve(e.data.templateForLookup);
-          };
-          addEventListener("message", done);
-          frame.src = url;
-          document.body.append(frame);
-        });
+      function download(filename, text, type) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([text], { type }));
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+
+      function setBusy(busy) {
+        run.disabled = busy;
+        cancel.disabled = !busy;
+        downloadCsv.disabled = busy || !lastRows.length;
+        downloadJson.disabled = busy || !lastRows.length;
       }
 
       run.onclick = async () => {
-        const n = Math.max(1, +document.getElementById("n").value | 0);
-        const pad = Math.max(0, +document.getElementById("pad").value | 0);
-        run.disabled = true;
+        const n = clampInt(document.getElementById("n").value, { min: LIMITS.nMin, max: LIMITS.nMax, fallback: 2000 });
+        const pad = clampInt(document.getElementById("pad").value, { min: LIMITS.padMin, max: LIMITS.padMax, fallback: 0 });
+        document.getElementById("n").value = n;
+        document.getElementById("pad").value = pad;
+        abort = new AbortController();
+        setBusy(true);
         body.innerHTML = "";
-        let base;
-        for (const variant of order) {
-          status.textContent = `running ${variant}…`;
-          const runs = [];
-          for (let i = 0; i < 3; i++) runs.push(await loadOnce({ variant, n, pad }));
-          runs.sort((a, b) => a.parseMs - b.parseMs);
-          const r = runs[1];
-          if (variant === "baseline") base = r.parseMs;
-          const ratio = base ? r.parseMs / base : NaN;
-          const row = body.insertRow();
-          row.innerHTML = `<td><code>${variant}</code></td><td class="num${ratio > 10 ? " lose" : ""}">${fmt(r.parseMs)}</td><td class="num">${isFinite(ratio) ? ratio.toFixed(1) + "&times;" : "–"}</td><td class="num">${r.patched.toLocaleString()}</td><td></td>`;
-          row.lastChild.textContent = VARIANTS[variant];
+        lastRows = [];
+        try {
+          const rows = await runSuite({
+            variants: order,
+            n,
+            pad,
+            buildPage,
+            signal: abort.signal,
+            onProgress: (msg) => { status.textContent = msg; },
+          });
+          lastRows = rows;
+          for (const r of rows) {
+            const row = body.insertRow();
+            const ratio = r.ratio;
+            row.innerHTML = `<td><code>${r.variant}</code></td><td class="num${ratio > 10 ? " lose" : ""}">${fmt(r.parseMs)}</td><td class="num">${ratio != null ? ratio.toFixed(1) + "&times;" : "–"}</td><td class="num">${r.patched.toLocaleString()}</td><td></td>`;
+            row.lastChild.textContent = VARIANTS[r.variant];
+          }
+          status.textContent = `${n.toLocaleString()} templates, ${pad.toLocaleString()} padding elements`;
+        } catch (err) {
+          status.textContent = err.name === "AbortError" ? "Cancelled." : `Run failed: ${err.message}`;
+        } finally {
+          abort = null;
+          setBusy(false);
         }
-        status.textContent = `${n.toLocaleString()} templates, ${pad.toLocaleString()} padding elements`;
-        run.disabled = false;
       };
 
-      // index.html?n=4000&pad=0&run starts a run on load.
+      cancel.onclick = () => abort?.abort();
+      downloadCsv.onclick = () => download(`template-for-lookup-${Date.now()}.csv`, formatCsv(lastRows), "text/csv");
+      downloadJson.onclick = () =>
+        download(
+          `template-for-lookup-${Date.now()}.json`,
+          formatJson(lastRows, { n: +document.getElementById("n").value, pad: +document.getElementById("pad").value, supported, userAgent: navigator.userAgent }),
+          "application/json"
+        );
+
       const q = new URLSearchParams(location.search);
       for (const k of ["n", "pad"]) if (q.has(k)) document.getElementById(k).value = q.get(k);
       if (q.has("run")) run.click();
