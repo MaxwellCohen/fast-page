@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Main-thread task demos</title>
+    <style>
+        body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:48rem;margin:0 auto;padding:2rem 1.25rem;line-height:1.55;color:#1e293b;background:#f8fafc}
+        a{color:#4f46e5}h1{margin-top:0}li{margin:.4rem 0}
+    </style>
+</head>
+<body>
+    <p><a href="/">&larr; fast-page</a></p>
+    <h1>Main-thread tasks</h1>
+    <p>Each page runs about two seconds of JavaScript work while updating a status line. Use Performance → Main to see long tasks vs many short ones.</p>
+    <ul>
+        <li><a href="/tasks/long-task/">Long task</a> — one uninterrupted loop blocks the main thread for ~2 s.</li>
+        <li><a href="/tasks/short-task/">Short task (async yield)</a> — same total work, yielding with <code>scheduler.yield()</code> or <code>setTimeout(0)</code> every ~40 ms so the page stays responsive.</li>
+        <li><a href="/tasks/short-task2/">Short task (yield variant)</a> — same as short-task; useful when comparing implementations.</li>
+    </ul>
+</body>
+</html>

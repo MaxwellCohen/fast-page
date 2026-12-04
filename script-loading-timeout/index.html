@@ -1,10 +1,14 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
   <head>
-    <title>Hello World</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Script loading with delayed blocking task</title>
   </head>
   <body>
-    <h1>Script Loading</h1>
-    <p>this is a set of experiments to see how script loading works</p>
+    <p><a href="/">&larr; fast-page</a> · <a href="/script-loading/">blocking task runs immediately</a></p>
+    <h1>Script loading (delayed task)</h1>
+    <p>Same matrix as <a href="/script-loading/">script loading</a>, but <code>blockingTask.js</code> schedules its ~1 s spin with <code>setTimeout(0)</code>. That separates parser blocking from the long task when you compare traces.</p>
     <ul>
       <li><a href="/script-loading-timeout/no-script.html" title="No scripts">no scripts</a></li>
       <li><a href="/script-loading-timeout/basic.html" title="Basic Script">Basic Script</a></li>
