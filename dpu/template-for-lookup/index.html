@@ -116,7 +116,10 @@ node bench/generate.mjs 4000  # rewrites the five sample pages</code></pre>
 
       // Result tables, from the committed measurement.
       fetch("results.json")
-        .then(r => r.json())
+        .then(r => {
+          if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
+          return r.json();
+        })
         .then(data => {
           document.getElementById("env").textContent = data.chrome.replace("/", " ");
           const pivot = (rows, key, variants) => {
@@ -137,6 +140,15 @@ node bench/generate.mjs 4000  # rewrites the five sample pages</code></pre>
           fill("byCount", "Templates", order, pivot(data.byCount, "n", order));
           const two = ["baseline", "unmatched"];
           fill("bySize", "Padding elements", two, pivot(data.byDocumentSize, "pad", two));
+        })
+        .catch(err => {
+          for (const id of ["byCount", "bySize"]) {
+            const t = document.getElementById(id);
+            t.caption.insertAdjacentHTML(
+              "afterend",
+              `<p class="small" style="color:#b45309">Could not load results.json (${err.message}). Run <code>node bench/measure.mjs</code> locally or open a committed copy from the repo.</p>`
+            );
+          }
         });
 
       // Live runner.
