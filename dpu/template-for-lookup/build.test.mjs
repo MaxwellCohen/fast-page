@@ -12,6 +12,7 @@ test("baseline leaves templates in the document", () => {
   assert.match(html, /id="t2"/);
   assert.doesNotMatch(html, / for="/);
   assert.match(html, /templatesLeft:document\.querySelectorAll\("template"\)\.length/);
+  assert.match(html, /href="\.\/"/);
 });
 
 test("matched uses processing instructions and template for", () => {
