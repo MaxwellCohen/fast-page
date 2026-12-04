@@ -2,53 +2,85 @@
 <html lang="en">
 
 <head>
+    <meta charset="utf-8" />
     <title>Lots of Short Tasks (setTimeout yield)</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="A page that yields with setTimeout(0) only, not scheduler.yield().">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: auto;
+            padding: 16px;
+            background-color: #f0f0f0;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            max-width: 80ch;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        a {
+            color: #3730a3;
+        }
+
+        a:focus-visible {
+            outline: 2px solid #3730a3;
+            outline-offset: 2px;
+        }
+
+        #metrics {
+            margin-top: 1rem;
+            padding: 0.75rem 1rem;
+            background: #fff;
+            border: 1px solid #cbd5e1;
+            font-family: ui-monospace, Menlo, monospace;
+            font-size: 0.9rem;
+        }
+    </style>
 </head>
-<style>
-    body {
-        font-family: Arial, sans-serif;
-        margin: auto;
-        padding: 16px;
-        background-color: #f0f0f0;
-        color: #333;
-        display: flex;
-        flex-direction: column;
-        max-width: 80ch;
-    }
-
-    h1 {
-        text-align: center;
-    }
-
-    p {
-        text-align: left;
-    }
-</style>
-
 
 <body>
     <p><a href="/tasks/">← main-thread tasks</a> · <a href="/">fast-page</a></p>
     <h1>Lots of Short Tasks (setTimeout yield)</h1>
     <p>Same ~2 seconds of work as the other short-task page, but every yield uses <code>setTimeout(0)</code> only — never <code>scheduler.yield()</code> — so you can compare the two strategies in a Performance trace.</p>
-    <p><strong>Task status: </strong><span id="task">please wait...</span></p>
+    <p><strong>Task status: </strong><span id="task" role="status" aria-live="polite">please wait...</span></p>
+    <div id="metrics" aria-live="polite">Observing long tasks…</div>
 
-    <script type="text/javascript">
-        (async function wait() {
-            const time = Date.now();
-            const yieldEvery = 10_000;
-            let count = 0;
-            let diff = 0;
-            while (diff < 2000 || count < 10_000_000) {
-                if (count > 0 && count % yieldEvery === 0) {
-                    await new Promise((resolve) => setTimeout(resolve, 0));
-                }
-                count += 1;
-                diff = Date.now() - time;
-            }
-            document.getElementById('task').innerText = `Task done you have waited about ${(diff / 1000).toFixed(0)} seconds`;
-        })();
+    <script type="module">
+        import { runBusyLoop, summarizeLongTasks, formatTaskStatus } from "../work.js";
+
+        const entries = [];
+        let supported = false;
+        try {
+            const po = new PerformanceObserver((list) => {
+                for (const e of list.getEntries()) entries.push(e);
+            });
+            po.observe({ type: "longtask", buffered: true });
+            supported = true;
+        } catch {
+            document.getElementById("metrics").textContent = "Long-task PerformanceObserver is not available in this browser.";
+        }
+
+        const result = await runBusyLoop({
+            durationMs: 2000,
+            minIterations: 10_000_000,
+            yieldEvery: 10_000,
+            yieldFn: () => new Promise((resolve) => setTimeout(resolve, 0)),
+        });
+        const longTasks = supported ? summarizeLongTasks(entries) : { supported: false };
+        if (supported) longTasks.supported = true;
+        document.getElementById("task").textContent = formatTaskStatus({
+            elapsedMs: result.elapsedMs,
+            yields: result.yields,
+            longTasks,
+        });
+        if (supported) {
+            document.getElementById("metrics").textContent =
+                `Yields: ${result.yields.toLocaleString()}. Long tasks observed: ${longTasks.count}; max ${Math.round(longTasks.maxMs)} ms; blocking ${Math.round(longTasks.blockingMs)} ms.`;
+        }
     </script>
 </body>
 

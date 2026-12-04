@@ -2,52 +2,76 @@
 <html lang="en">
 
 <head>
+    <meta charset="utf-8" />
     <title>Long task</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="A page that has a long task that makes the page slow.">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: auto;
+            padding: 16px;
+            background-color: #f0f0f0;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            max-width: 80ch;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        a {
+            color: #3730a3;
+        }
+
+        a:focus-visible {
+            outline: 2px solid #3730a3;
+            outline-offset: 2px;
+        }
+
+        #metrics {
+            margin-top: 1rem;
+            padding: 0.75rem 1rem;
+            background: #fff;
+            border: 1px solid #cbd5e1;
+            font-family: ui-monospace, Menlo, monospace;
+            font-size: 0.9rem;
+        }
+    </style>
 </head>
-<style>
-    body {
-        font-family: Arial, sans-serif;
-        margin: auto;
-        padding: 16px;
-        background-color: #f0f0f0;
-        color: #333;
-        display: flex;
-        flex-direction: column;
-        max-width: 80ch;
-
-    }
-
-    h1 {
-        text-align: center;
-    }
-
-    p {
-        text-align: left;
-    }
-</style>
-
 
 <body>
     <p><a href="/tasks/">← main-thread tasks</a> · <a href="/">fast-page</a></p>
     <h1>Long task</h1>
     <p>This page runs about 2 seconds of work in one uninterrupted loop, which blocks the event loop until it finishes.</p>
-    <p><strong>Task status: </strong><span id="task">please wait...</span></p>
+    <p><strong>Task status: </strong><span id="task" role="status" aria-live="polite">please wait...</span></p>
+    <div id="metrics" aria-live="polite">Observing long tasks…</div>
 
+    <script type="module">
+        import { runBusyLoop, summarizeLongTasks, formatTaskStatus } from "../work.js";
 
-    <script type="text/javascript">
-        function longTask() {
-            const time = new Date().getTime();
-            let count = 0;
-            let diff = new Date().getTime() - time;
-            while (diff < 2000 || count < 10_000_000) {
-                diff = new Date().getTime() - time;
-                count += 1;
-            }
-            document.getElementById('task').innerText = `Task done you have waited about ${(diff / 1000).toFixed(0)} seconds`;
+        const entries = [];
+        let supported = false;
+        try {
+            const po = new PerformanceObserver((list) => {
+                for (const e of list.getEntries()) entries.push(e);
+            });
+            po.observe({ type: "longtask", buffered: true });
+            supported = true;
+        } catch {
+            document.getElementById("metrics").textContent = "Long-task PerformanceObserver is not available in this browser.";
         }
-        setTimeout(longTask, 0);
+
+        const result = await runBusyLoop({ durationMs: 2000, minIterations: 10_000_000, yieldEvery: 0 });
+        const longTasks = supported ? summarizeLongTasks(entries) : { supported: false };
+        if (supported) longTasks.supported = true;
+        document.getElementById("task").textContent = formatTaskStatus({ elapsedMs: result.elapsedMs, yields: null, longTasks });
+        if (supported) {
+            document.getElementById("metrics").textContent =
+                `Long tasks observed: ${longTasks.count}; max ${Math.round(longTasks.maxMs)} ms; blocking ${Math.round(longTasks.blockingMs)} ms.`;
+        }
     </script>
 </body>
 
