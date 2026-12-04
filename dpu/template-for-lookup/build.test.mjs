@@ -48,3 +48,18 @@ test("buildPage rejects invalid n and pad", () => {
   assert.throws(() => buildPage({ variant: "baseline", n: 1, pad: -2 }), /pad must be/);
   assert.throws(() => buildPage({ variant: "baseline", n: NaN }), /n must be/);
 });
+
+test("buildPage allows n=0 and counts padding spans", () => {
+  const empty = buildPage({ variant: "baseline", n: 0 });
+  assert.doesNotMatch(empty, /id="t0"/);
+  const padded = buildPage({ variant: "unmatched", n: 1, pad: 3 });
+  assert.equal((padded.match(/<span>\.<\/span>/g) || []).length, 3);
+  assert.match(padded, /for="t0"/);
+});
+
+test("matched and js-swap keep expected node markers for n templates", () => {
+  const matched = buildPage({ variant: "matched", n: 4 });
+  assert.equal((matched.match(/<\?start name="t\d+"/g) || []).length, 4);
+  const swap = buildPage({ variant: "js-swap", n: 4 });
+  assert.equal((swap.match(/\$s\(\d+\)/g) || []).length, 4);
+});
