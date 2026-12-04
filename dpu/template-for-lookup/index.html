@@ -151,7 +151,7 @@ node bench/generate.mjs 4000  # rewrites the five sample pages</code></pre>
           const note = document.createElement("p");
           note.className = "small err";
           note.setAttribute("role", "alert");
-          note.innerHTML = `Could not load <code>results.json</code> (${err.message}). Run <code>node bench/measure.mjs</code> locally or open a committed copy from the repo.`;
+          note.textContent = `Could not load results.json (${err.message}). Run node bench/measure.mjs locally or open a committed copy from the repo.`;
           document.getElementById("byCount").before(note);
         });
 
