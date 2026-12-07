@@ -7,6 +7,7 @@ import {
   startLongTaskObserver,
   readLongTasks,
   macrotask,
+  afterNextPaint,
 } from "./work.js";
 
 test("runBusyLoop without yielding finishes by time or min iterations", async () => {
@@ -70,6 +71,7 @@ test("formatTaskStatus handles missing long-task API", () => {
 test("startLongTaskObserver flush merges takeRecords after the callback buffer", () => {
   const queued = [{ duration: 1800 }];
   class FakePO {
+    static supportedEntryTypes = ["longtask"];
     constructor(cb) {
       this.cb = cb;
     }
@@ -90,6 +92,7 @@ test("startLongTaskObserver flush merges takeRecords after the callback buffer",
 test("readLongTasks summarizes after a macrotask hop", async () => {
   const queued = [{ duration: 2000 }];
   class FakePO {
+    static supportedEntryTypes = ["longtask"];
     observe() {}
     takeRecords() {
       return queued.splice(0);
@@ -110,4 +113,36 @@ test("macrotask resolves on a later turn", async () => {
   ordered += "a";
   await p;
   assert.equal(ordered, "ab");
+});
+
+test("startLongTaskObserver reports unsupported when longtask is not an entry type", async () => {
+  class NoLongTaskPO {
+    static supportedEntryTypes = ["resource"];
+    observe() {}
+    takeRecords() {
+      return [];
+    }
+  }
+  const observer = startLongTaskObserver({ PerformanceObserver: NoLongTaskPO });
+  assert.equal(observer.supported, false);
+  assert.deepEqual(await readLongTasks(observer), { supported: false });
+  assert.equal(startLongTaskObserver({ PerformanceObserver: undefined }).supported, false);
+});
+
+test("afterNextPaint waits for a frame, or for the timer when frames are paused", async () => {
+  let frame;
+  let resolved = false;
+  const p = afterNextPaint({ raf: (cb) => { frame = cb; }, timeoutMs: 500 }).then(() => { resolved = true; });
+  await macrotask();
+  assert.equal(resolved, false);
+  frame();
+  await macrotask();
+  await macrotask();
+  assert.equal(resolved, true);
+  await p;
+
+  const started = Date.now();
+  await afterNextPaint({ raf: () => {}, timeoutMs: 20 });
+  assert.ok(Date.now() - started >= 15);
+  await afterNextPaint({ raf: undefined, timeoutMs: 0 });
 });

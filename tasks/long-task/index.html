@@ -51,21 +51,21 @@
 
     <script type="module">
         import {
-            macrotask,
+            afterNextPaint,
             runBusyLoop,
             formatTaskStatus,
             startLongTaskObserver,
             readLongTasks,
         } from "../work.js";
 
-        // Let the initial "please wait" state paint before the blocking loop.
-        await macrotask();
-
         const observer = startLongTaskObserver();
         if (!observer.supported) {
             document.getElementById("metrics").textContent =
                 "Long-task PerformanceObserver is not available in this browser.";
         }
+
+        // Paint "please wait" first; work that starts before the first frame is not reliably reported as a long task.
+        await afterNextPaint();
 
         const result = await runBusyLoop({ durationMs: 2000, minIterations: 10_000_000, yieldEvery: 0 });
         // Longtask entries for this blocking turn are delivered after it ends.

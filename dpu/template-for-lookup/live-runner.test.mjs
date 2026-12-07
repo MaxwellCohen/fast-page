@@ -32,6 +32,7 @@ test("formatJson wraps results with meta", () => {
 test("runSuite medians samples and computes ratios", async () => {
   const variants = ["baseline", "unmatched"];
   let calls = 0;
+  const seen = [];
   const load = async (spec) => {
     calls += 1;
     return { variant: spec.variant, n: spec.n, pad: spec.pad, parseMs: spec.variant === "baseline" ? 10 + (calls % 3) : 100, patched: 0, templatesLeft: 0, nodes: 1 };
@@ -43,7 +44,9 @@ test("runSuite medians samples and computes ratios", async () => {
     buildPage: () => "",
     runs: 3,
     load,
+    onRow: (r) => seen.push(r.variant),
   });
+  assert.deepEqual(seen, variants);
   assert.equal(rows.length, 2);
   assert.equal(rows[0].variant, "baseline");
   assert.equal(rows[1].ratio, rows[1].parseMs / rows[0].parseMs);

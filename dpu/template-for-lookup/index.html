@@ -164,6 +164,7 @@ node bench/generate.mjs 4000  # rewrites the five sample pages</code></pre>
       const status = document.getElementById("status");
       const body = document.getElementById("live").tBodies[0];
       let lastRows = [];
+      let lastRun = {};
       let abort;
 
       function download(filename, text, type) {
@@ -171,7 +172,7 @@ node bench/generate.mjs 4000  # rewrites the five sample pages</code></pre>
         a.href = URL.createObjectURL(new Blob([text], { type }));
         a.download = filename;
         a.click();
-        URL.revokeObjectURL(a.href);
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       }
 
       function setBusy(busy) {
@@ -190,22 +191,23 @@ node bench/generate.mjs 4000  # rewrites the five sample pages</code></pre>
         setBusy(true);
         body.innerHTML = "";
         lastRows = [];
+        lastRun = { n, pad };
         try {
-          const rows = await runSuite({
+          await runSuite({
             variants: order,
             n,
             pad,
             buildPage,
             signal: abort.signal,
             onProgress: (msg) => { status.textContent = msg; },
+            onRow: (r) => {
+              lastRows.push(r);
+              const row = body.insertRow();
+              const ratio = r.ratio;
+              row.innerHTML = `<td><code>${r.variant}</code></td><td class="num${ratio > 10 ? " lose" : ""}">${fmt(r.parseMs)}</td><td class="num">${ratio != null ? ratio.toFixed(1) + "&times;" : "–"}</td><td class="num">${r.patched.toLocaleString()}</td><td></td>`;
+              row.lastChild.textContent = VARIANTS[r.variant];
+            },
           });
-          lastRows = rows;
-          for (const r of rows) {
-            const row = body.insertRow();
-            const ratio = r.ratio;
-            row.innerHTML = `<td><code>${r.variant}</code></td><td class="num${ratio > 10 ? " lose" : ""}">${fmt(r.parseMs)}</td><td class="num">${ratio != null ? ratio.toFixed(1) + "&times;" : "–"}</td><td class="num">${r.patched.toLocaleString()}</td><td></td>`;
-            row.lastChild.textContent = VARIANTS[r.variant];
-          }
           status.textContent = `${n.toLocaleString()} templates, ${pad.toLocaleString()} padding elements`;
         } catch (err) {
           status.textContent = err.name === "AbortError" ? "Cancelled." : `Run failed: ${err.message}`;
@@ -220,7 +222,7 @@ node bench/generate.mjs 4000  # rewrites the five sample pages</code></pre>
       downloadJson.onclick = () =>
         download(
           `template-for-lookup-${Date.now()}.json`,
-          formatJson(lastRows, { n: +document.getElementById("n").value, pad: +document.getElementById("pad").value, supported, userAgent: navigator.userAgent }),
+          formatJson(lastRows, { ...lastRun, supported, userAgent: navigator.userAgent }),
           "application/json"
         );
 

@@ -45,26 +45,27 @@
 <body>
     <p><a href="/tasks/">← main-thread tasks</a> · <a href="/">fast-page</a></p>
     <h1>Lots of Short Tasks (setTimeout yield)</h1>
-    <p>Same ~2 seconds of work as the other short-task page, but every yield uses <code>setTimeout(0)</code> only — never <code>scheduler.yield()</code> — so you can compare the two strategies in a Performance trace.</p>
+    <p>The same loop as the other short-task page, but every yield uses <code>setTimeout(0)</code> only — never <code>scheduler.yield()</code>. Browsers clamp nested timers to about 4 ms, so the roughly 1,000 yields make this page take several seconds instead of two.</p>
     <p><strong>Task status: </strong><span id="task" role="status" aria-live="polite">please wait...</span></p>
     <div id="metrics" aria-live="polite">Observing long tasks…</div>
 
     <script type="module">
         import {
-            macrotask,
+            afterNextPaint,
             runBusyLoop,
             formatTaskStatus,
             startLongTaskObserver,
             readLongTasks,
         } from "../work.js";
 
-        await macrotask();
-
         const observer = startLongTaskObserver();
         if (!observer.supported) {
             document.getElementById("metrics").textContent =
                 "Long-task PerformanceObserver is not available in this browser.";
         }
+
+        // Paint "please wait" first; work that starts before the first frame is not reliably reported as a long task.
+        await afterNextPaint();
 
         const result = await runBusyLoop({
             durationMs: 2000,

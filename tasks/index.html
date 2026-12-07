@@ -15,11 +15,11 @@
     <p><a href="/">&larr; fast-page</a></p>
     <main>
         <h1>Main-thread tasks</h1>
-        <p>Each page runs about two seconds of JavaScript work, then reports long-task counts on the page (no DevTools required). Use Performance → Main if you want the full trace.</p>
+        <p>Each page runs at least two seconds of JavaScript work, then reports long-task counts on the page (no DevTools required). Use Performance → Main if you want the full trace.</p>
         <ul>
             <li><a href="/tasks/long-task/">Long task</a> — one uninterrupted loop blocks the main thread for ~2 s.</li>
             <li><a href="/tasks/short-task/">Lots of Short Tasks</a> — same total work, yielding with <code>scheduler.yield()</code> or <code>setTimeout(0)</code> every 10,000 loop iterations.</li>
-            <li><a href="/tasks/short-task2/">Lots of Short Tasks (setTimeout yield)</a> — same counter-based yielding, but always via <code>setTimeout(0)</code> (never <code>scheduler.yield()</code>).</li>
+            <li><a href="/tasks/short-task2/">Lots of Short Tasks (setTimeout yield)</a> — same counter-based yielding, but always via <code>setTimeout(0)</code> (never <code>scheduler.yield()</code>); timer clamping makes it take several seconds.</li>
         </ul>
     </main>
 </body>

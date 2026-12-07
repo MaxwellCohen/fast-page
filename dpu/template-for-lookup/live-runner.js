@@ -75,7 +75,7 @@ export function loadOnce(spec, { buildPage, timeoutMs = LIMITS.timeoutMs, signal
   });
 }
 
-export async function runSuite({ variants, n, pad, buildPage, runs = LIMITS.runs, timeoutMs = LIMITS.timeoutMs, signal, onProgress, load = loadOnce }) {
+export async function runSuite({ variants, n, pad, buildPage, runs = LIMITS.runs, timeoutMs = LIMITS.timeoutMs, signal, onProgress, onRow, load = loadOnce }) {
   const rows = [];
   let base;
   for (const variant of variants) {
@@ -88,7 +88,9 @@ export async function runSuite({ variants, n, pad, buildPage, runs = LIMITS.runs
     const r = medianBy(samples);
     if (variant === "baseline") base = r.parseMs;
     const ratio = base ? r.parseMs / base : NaN;
-    rows.push({ ...r, ratio: Number.isFinite(ratio) ? ratio : null });
+    const row = { ...r, ratio: Number.isFinite(ratio) ? ratio : null };
+    rows.push(row);
+    onRow?.(row);
   }
   return rows;
 }

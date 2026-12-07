@@ -5,6 +5,20 @@ export function macrotask() {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
+/**
+ * Resolve once the page has had a frame to paint. Chrome often records no
+ * longtask entry for a task that starts before the first frame, so the demos
+ * wait for this before they start working. The timer covers tabs where frames
+ * are paused (a background tab never runs requestAnimationFrame).
+ */
+export function afterNextPaint({ raf = globalThis.requestAnimationFrame, timeoutMs = 100 } = {}) {
+  return new Promise((resolve) => {
+    const done = () => setTimeout(resolve, 0);
+    if (typeof raf === "function") raf(done);
+    setTimeout(done, timeoutMs);
+  });
+}
+
 export async function runBusyLoop({
   durationMs = 2000,
   minIterations = 10_000_000,
@@ -64,7 +78,9 @@ export function formatTaskStatus({ elapsedMs, yields, longTasks }) {
  */
 export function startLongTaskObserver({ PerformanceObserver: PO = globalThis.PerformanceObserver } = {}) {
   const entries = [];
-  if (typeof PO !== "function") {
+  // observe() ignores an entry type the browser does not know instead of
+  // throwing, which would read as "0 long tasks" in Firefox and Safari.
+  if (typeof PO !== "function" || !PO.supportedEntryTypes?.includes("longtask")) {
     return { supported: false, entries, flush: () => entries };
   }
   let observer;
