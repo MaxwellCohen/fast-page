@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <script src="/script-loading-timeout/log-panel.js"></script>
+    <script>
+      window.time = performance.now();
+      console.log("top of head", performance.now() - window.time);
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Inline Script at End</title>
+
+    <script>
+      console.log("before script", performance.now() - window.time);
+    </script>
+    <link rel="stylesheet" href="/script-loading-timeout/style.css" />
+
+    <script>
+      console.log("after script", performance.now() - window.time);
+    </script>
+  </head>
+  <body>
+    <div class="center">
+      <h1>Hello World!</h1>
+      <script>
+        console.log(performance.now() - window.time);
+      </script>
+      <picture
+        ><source
+          srcset="
+            /script-loading-timeout/media/red.svg     100w,
+            /script-loading-timeout/media/red.svg    200w,
+            /script-loading-timeout/media/red.svg    300w,
+            /script-loading-timeout/media/red.svg    400w,
+            /script-loading-timeout/media/red.svg    500w,
+            /script-loading-timeout/media/red.svg    600w,
+            /script-loading-timeout/media/red.svg    700w,
+            /script-loading-timeout/media/red.svg    800w,
+            /script-loading-timeout/media/red.svg    900w,
+            /script-loading-timeout/media/red.svg  1000w,
+            /script-loading-timeout/media/red.svg  1100w,
+            /script-loading-timeout/media/red.svg  1200w,
+            /script-loading-timeout/media/red.svg  1300w,
+            /script-loading-timeout/media/red.svg 1400w,
+            /script-loading-timeout/media/red.svg 1500w,
+            /script-loading-timeout/media/red.svg 1600w,
+            /script-loading-timeout/media/red.svg 1700w,
+            /script-loading-timeout/media/red.svg 1800w,
+            /script-loading-timeout/media/red.svg 1900w,
+            /script-loading-timeout/media/red.svg 2000w,
+            /script-loading-timeout/media/red.svg 2100w,
+            /script-loading-timeout/media/red.svg 2200w,
+            /script-loading-timeout/media/red.svg 2300w
+          "
+          media="(max-width: 900px)"
+          sizes="100vw" />
+        <source
+          srcset="
+            /script-loading-timeout/media/blue.svg     100w,
+            /script-loading-timeout/media/blue.svg    200w,
+            /script-loading-timeout/media/blue.svg    300w,
+            /script-loading-timeout/media/blue.svg    400w,
+            /script-loading-timeout/media/blue.svg    500w,
+            /script-loading-timeout/media/blue.svg    600w,
+            /script-loading-timeout/media/blue.svg    700w,
+            /script-loading-timeout/media/blue.svg    800w,
+            /script-loading-timeout/media/blue.svg    900w,
+            /script-loading-timeout/media/blue.svg  1000w,
+            /script-loading-timeout/media/blue.svg  1100w,
+            /script-loading-timeout/media/blue.svg  1200w,
+            /script-loading-timeout/media/blue.svg  1300w,
+            /script-loading-timeout/media/blue.svg 1400w,
+            /script-loading-timeout/media/blue.svg 1500w,
+            /script-loading-timeout/media/blue.svg 1600w,
+            /script-loading-timeout/media/blue.svg 1700w,
+            /script-loading-timeout/media/blue.svg 1800w,
+            /script-loading-timeout/media/blue.svg 1900w,
+            /script-loading-timeout/media/blue.svg 2000w,
+            /script-loading-timeout/media/blue.svg 2100w,
+            /script-loading-timeout/media/blue.svg 2200w,
+            /script-loading-timeout/media/blue.svg 2300w
+          "
+          media="(min-width: 900px)"
+          sizes="50vw" />
+        <img
+          decoding="async"
+          src="/script-loading-timeout/media/red.svg"
+          alt="Image Alt Text"
+          fetchpriority="high"
+      /></picture>
+    </div>
+        <script>
+      setTimeout(() => {
+        const now = new Date().getTime() + 1000;
+        let x = 0;
+        console.log("task start", x);
+        while (now > new Date().getTime()) {
+          x = x + 1;
+        }
+
+        console.log("task end", x);
+      }, 0);
+    </script>
+
+    <script>
+      console.log("end of html", performance.now() - window.time);
+    </script>
+  </body>
+</html>

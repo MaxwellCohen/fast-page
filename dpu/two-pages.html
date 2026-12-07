@@ -3,6 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      .site-nav {
+        margin: 0;
+        padding: 12px 20px 0;
+        font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      .site-nav a {
+        color: inherit;
+      }
+    </style>
     <?start name="head">
     <title>Fallback document — Two pages</title>
     <meta
@@ -78,6 +88,7 @@
     <?end>
   </head>
   <body>
+    <p class="site-nav"><a href="/">&larr; fast-page</a></p>
     <?start name="body">
     <main class="fallback">
       <p class="stamp">No template-for</p>

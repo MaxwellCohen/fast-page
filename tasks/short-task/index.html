@@ -2,58 +2,92 @@
 <html lang="en">
 
 <head>
+    <meta charset="utf-8" />
     <title>Lots of Short Tasks</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="A page that is fast even though it has a lot of short tasks that run.">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: auto;
+            padding: 16px;
+            background-color: #f0f0f0;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            max-width: 80ch;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        a {
+            color: #3730a3;
+        }
+
+        a:focus-visible {
+            outline: 2px solid #3730a3;
+            outline-offset: 2px;
+        }
+
+        #metrics {
+            margin-top: 1rem;
+            padding: 0.75rem 1rem;
+            background: #fff;
+            border: 1px solid #cbd5e1;
+            font-family: ui-monospace, Menlo, monospace;
+            font-size: 0.9rem;
+        }
+    </style>
 </head>
-<style>
-    body {
-        font-family: Arial, sans-serif;
-        margin: auto;
-        padding: 16px;
-        background-color: #f0f0f0;
-        color: #333;
-        display: flex;
-        flex-direction: column;
-        max-width: 80ch;
-    }
-
-    h1 {
-        text-align: center;
-    }
-
-    p {
-        text-align: left;
-    }
-</style>
-
 
 <body>
-    <h1>Short Task</h1>
-    <p> This is a page should be super fast it has a task that takes about 2 seconds but is broken up to not block the
-        event loop</p>
-    <p><strong>Task status: </strong><span id="task">please wait...</span></p>
+    <p><a href="/tasks/">← main-thread tasks</a> · <a href="/">fast-page</a></p>
+    <h1>Lots of Short Tasks</h1>
+    <p>This page stays responsive while running about 2 seconds of work, broken into short tasks so it does not block the event loop. Yields use <code>scheduler.yield()</code> when available, otherwise <code>setTimeout(0)</code>.</p>
+    <p><strong>Task status: </strong><span id="task" role="status" aria-live="polite">please wait...</span></p>
+    <div id="metrics" aria-live="polite">Observing long tasks…</div>
 
-    <script type="text/javascript">
-        (async function wait() {
-            const time = new Date().getTime();
-            let count = 0;
-            let diff = new Date().getTime() - time
-            while (diff < 2000 || count < 10_000_000) {
-                if (diff % 40 === 0) {
-                    if (scheduler && scheduler?.yield) {
-                        await scheduler?.yield?.();
-                    } else {
-                        await new Promise((resolve) => setTimeout(resolve, 0));
-                    }
-                }
-                count += 1;
-                diff = new Date().getTime() - time
-                // do nothing
-            }
-            document.getElementById('task').innerText = `Task done you have waited about ${(diff / 1000).toFixed(0)} seconds`;
-        })()
+    <script type="module">
+        import {
+            afterNextPaint,
+            runBusyLoop,
+            formatTaskStatus,
+            startLongTaskObserver,
+            readLongTasks,
+        } from "../work.js";
 
+        const observer = startLongTaskObserver();
+        if (!observer.supported) {
+            document.getElementById("metrics").textContent =
+                "Long-task PerformanceObserver is not available in this browser.";
+        }
+
+        // Paint "please wait" first; work that starts before the first frame is not reliably reported as a long task.
+        await afterNextPaint();
+
+        const yieldFn = globalThis.scheduler?.yield
+            ? () => scheduler.yield()
+            : () => new Promise((resolve) => setTimeout(resolve, 0));
+
+        const result = await runBusyLoop({
+            durationMs: 2000,
+            minIterations: 10_000_000,
+            yieldEvery: 10_000,
+            yieldFn,
+        });
+        const longTasks = await readLongTasks(observer);
+        document.getElementById("task").textContent = formatTaskStatus({
+            elapsedMs: result.elapsedMs,
+            yields: result.yields,
+            longTasks,
+        });
+        if (longTasks.supported) {
+            document.getElementById("metrics").textContent =
+                `Yields: ${result.yields.toLocaleString()}. Long tasks observed: ${longTasks.count}; max ${Math.round(longTasks.maxMs)} ms; blocking ${Math.round(longTasks.blockingMs)} ms.`;
+        }
+        window.__taskMetrics = { result, longTasks };
     </script>
 </body>
 

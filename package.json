@@ -1,0 +1,9 @@
+{
+  "name": "fast-page",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test dpu/template-for-lookup/*.test.mjs tasks/*.test.mjs",
+    "test:browser": "node tasks/verify-long-task.mjs"
+  }
+}

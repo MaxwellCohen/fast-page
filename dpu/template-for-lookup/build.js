@@ -21,6 +21,10 @@ const SWAP =
 
 export function buildPage({ variant, n, pad = 0 }) {
   if (!(variant in VARIANTS)) throw new Error(`unknown variant "${variant}"`);
+  n = Number(n);
+  pad = Number(pad);
+  if (!Number.isFinite(n) || n < 0 || !Number.isInteger(n)) throw new Error(`n must be a non-negative integer, got ${n}`);
+  if (!Number.isFinite(pad) || pad < 0 || !Number.isInteger(pad)) throw new Error(`pad must be a non-negative integer, got ${pad}`);
   const swap = variant === "js-swap";
   const forAttr = variant === "baseline" || swap ? "" : ` for="t$"`;
   let h =
@@ -29,7 +33,8 @@ export function buildPage({ variant, n, pad = 0 }) {
     `<script>var t0 = performance.now();${swap ? SWAP : ""}</script>` +
     `<style>body{font:14px system-ui,sans-serif;margin:1rem}section{display:inline-block;margin:0 .5em .25em 0}` +
     `#result{position:fixed;top:.5rem;right:.5rem;background:#111;color:#fff;padding:.5rem .75rem;border-radius:.5rem;font:600 14px ui-monospace,monospace}</style>` +
-    `</head><body><h1>${variant}: ${n} templates${pad ? `, ${pad} padding elements` : ""}</h1><p>${VARIANTS[variant].replace(/</g, "&lt;")}</p><main>`;
+    `</head><body><p><a href="./">← template-for lookup</a></p>` +
+    `<h1>${variant}: ${n} templates${pad ? `, ${pad} padding elements` : ""}</h1><p>${VARIANTS[variant].replace(/</g, "&lt;")}</p><main>`;
   for (let i = 0; i < n; i++)
     h += swap ? `<section><template id="pl-${i}"></template><i>wait ${i}</i><!--/--></section>` : variant === "matched" ? `<section><?start name="t${i}"><i>wait ${i}</i><?end></section>` : `<section><i>wait ${i}</i></section>`;
   for (let i = 0; i < pad; i++) h += `<span>.</span>`;

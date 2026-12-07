@@ -1,10 +1,20 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
   <head>
-    <title>Hello World</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Script loading with delayed blocking task</title>
+    <style>
+      body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:48rem;margin:0 auto;padding:1.5rem 1.25rem;line-height:1.5;color:#1e293b}
+      a{color:#3730a3}a:focus-visible{outline:2px solid #3730a3;outline-offset:2px}
+      @media (max-width:40rem){body{padding:1.25rem 1rem}}
+    </style>
   </head>
   <body>
-    <h1>Script Loading</h1>
-    <p>this is a set of experiments to see how script loading works</p>
+    <p><a href="/">&larr; fast-page</a> · <a href="/script-loading/">blocking task runs immediately</a></p>
+    <main>
+    <h1>Script loading (delayed task)</h1>
+    <p>Same matrix as <a href="/script-loading/">script loading</a>, but <code>blockingTask.js</code> schedules its ~1 s spin with <code>setTimeout(0)</code>. That separates parser blocking from the long task when you compare traces. Each page shows an on-page script timing log; images are local SVGs.</p>
     <ul>
       <li><a href="/script-loading-timeout/no-script.html" title="No scripts">no scripts</a></li>
       <li><a href="/script-loading-timeout/basic.html" title="Basic Script">Basic Script</a></li>
@@ -18,6 +28,8 @@
       <li><a href="/script-loading-timeout/inline-with-preloading.html" title="Inline Script with Image Preload">Inline Script with Image Preload</a></li>
       <li><a href="/script-loading-timeout/inline.html" title="Inline Script">Inline Script</a></li>
       <li><a href="/script-loading-timeout/no-script-with-preloading.html" title="No Script with Image Preload">No Script with Image Preload</a></li>
+      <li><a href="/script-loading-timeout/inline-end.html" title="inline at end">inline at end of document</a></li>
     </ul>
+    </main>
   </body>
 </html>
